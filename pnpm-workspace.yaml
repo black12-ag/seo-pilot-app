@@ -74,13 +74,13 @@ overrides:
   # GHSA-5p4m-2wfm-xmqj — waiting on @tanstack/start-plugin-core
   js-yaml: "^4.3.2"
   # GHSA-v6wh-96g9-6wx3 — waiting on @tanstack/devtools-vite
-  launch-editor: "^2.14.1"
+  launch-editor: "^2.14.2"
   # GHSA-qx2v-qp2m-jg93, GHSA-r28c-9q8g-f849 — waiting on vite
   postcss: "^8.5.23"
   # GHSA-q8mj-m7cp-5q26 — waiting on @modelcontextprotocol/sdk
   qs: "^6.16.1"
   # GHSA-w7jw-789q-3m8p — waiting on @tanstack/devtools-vite
-  shell-quote: "^1.8.4"
+  shell-quote: "^1.11.0"
   # GHSA-v3rj-xjv7-4jmq — waiting on knip
   smol-toml: "^1.9.0"
   # September 2026 TLS/cache/DoS fixes plus earlier advisories — cheerio/miniflare
@@ -118,6 +118,9 @@ overrides:
   "ws@8": "^8.23.0"
   "semver@6": "^6.3.2"
   "semver@7": "^7.8.6"
+  # Developer tools only (Tailwind, shadcn)
+  source-map-js: "^1.2.2"
+  systeminformation: "^5.33.16"
   # One zod 4 for every package, so schemas pass between them.
   # Keep every override in this list: a "pnpm.overrides" field in package.json
   # replaces the whole list instead of adding to it.
