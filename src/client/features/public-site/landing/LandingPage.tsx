@@ -41,7 +41,7 @@ export function LandingPage() {
       <header className="site-nav">
         <nav aria-label="Main navigation">
           <a className="logo" href="#top" aria-label="SEO Pilot home">
-            <span className="monogram">SP</span>
+            <img className="logo-mark" src="/seo-pilot-mark.svg" alt="" />
             <span className="logo-name">SEO Pilot</span>
           </a>
           <ul className="nav-links">

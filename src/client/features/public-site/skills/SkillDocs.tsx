@@ -23,7 +23,7 @@ function Header() {
   return (
     <header className="doc-nav">
       <a className="doc-logo" href="/welcome">
-        <span className="monogram">SP</span>
+        <img className="logo-mark" src="/seo-pilot-mark.svg" alt="" />
         SEO Pilot
       </a>
       <nav aria-label="Main navigation">

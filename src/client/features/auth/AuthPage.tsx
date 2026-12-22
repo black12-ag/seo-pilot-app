@@ -120,12 +120,7 @@ export function AuthPageCard({
   return (
     <div className="w-full max-w-xs space-y-6">
       <div className="space-y-3 text-center">
-        <span
-          className="mx-auto grid size-10 place-items-center rounded-full border border-foreground/20 text-sm font-semibold tracking-tight"
-          aria-hidden="true"
-        >
-          SP
-        </span>
+        <img src="/seo-pilot-mark.svg" alt="" className="mx-auto size-10" />
         <div>
           <h1 className="text-xl font-semibold">{title}</h1>
           {helperText ? (
@@ -155,9 +150,7 @@ export function AuthPageShell({ children }: { children: React.ReactNode }) {
           tabIndex={-1}
           className="flex items-center gap-3 text-[0.8125rem] font-medium uppercase tracking-[0.22em] text-[#6e6d66]"
         >
-          <span className="grid size-10 place-items-center rounded-full border border-[rgba(12,12,14,0.22)] text-sm font-semibold tracking-tight text-[#0c0c0e]">
-            SP
-          </span>
+          <img src="/seo-pilot-mark.svg" alt="" className="size-10" />
           SEO Pilot
         </a>
         <div>

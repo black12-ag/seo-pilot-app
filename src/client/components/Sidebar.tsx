@@ -169,8 +169,9 @@ export function Sidebar({
         <Link
           to="/"
           onClick={() => setOpenMobile(false)}
-          className="px-1 pb-2 text-base font-semibold text-sidebar-foreground"
+          className="flex items-center gap-2 px-1 pb-2 text-base font-semibold text-sidebar-foreground"
         >
+          <img src="/seo-pilot-mark.svg" alt="" className="size-6" />
           SEO Pilot
         </Link>
         <ProjectSwitcher
