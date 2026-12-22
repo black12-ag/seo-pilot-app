@@ -110,14 +110,14 @@
     "cloudflare": "^5.2.0",
     "cn": "^0.3.0",
     "drizzle-orm": "^0.45.2",
-    "fast-xml-parser": "^5.4.1",
+    "fast-xml-parser": "^5.12.1",
     "firebase": "13.1.0",
     "htmlparser2": "^10.1.0",
     "http-message-sig": "0.3.0",
     "jose": "^6.0.12",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.542.0",
-    "papaparse": "^5.5.3",
+    "papaparse": "^5.7.1",
     "postgres": "^3.4.9",
     "posthog-js": "^1.395.0",
     "posthog-node": "^5.38.6",
@@ -165,13 +165,8 @@
     "shadcn": "^4.21.0",
     "tsx": "^4.22.4",
     "typescript": "^5.9.3",
-    "vite": "^8.3.4",
+    "vite": "^8.3.7",
     "vitest": "^5.0.4",
     "wrangler": "^4.149.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "zod@4": "4.6.7"
-    }
   }
 }
