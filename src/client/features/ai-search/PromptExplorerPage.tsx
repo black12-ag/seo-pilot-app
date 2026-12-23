@@ -6,7 +6,7 @@ import { Columns3, MessageSquare, SearchCheck, Sparkles } from "lucide-react";
 import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import {
   useDataforseoConfigured,
-  useOwnAiEngineAvailable,
+  useOwnAiEngineConnected,
 } from "@/client/features/dataforseo/useDataforseoStatus";
 import { ResearchPageShell } from "@/client/features/ai-search/ResearchPageShell";
 import { PromptTrackingWithoutUpgradeButton } from "@/client/features/ai-visibility/shared";
@@ -79,7 +79,7 @@ export function PromptExplorerPage({
 }: Props) {
   const planStatus = useHostedPlanGate();
   const dataforseo = useDataforseoConfigured();
-  const ownAiEngine = useOwnAiEngineAvailable();
+  const ownAiEngine = useOwnAiEngineConnected();
   // DataForSEO's models need its key; the own AI engine needs to be set up.
   const models = PROMPT_EXPLORER_MODELS.filter((model) =>
     model === "own_ai" ? ownAiEngine : dataforseo !== false,

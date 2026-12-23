@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  defaultAiEngine,
   offeredAiEngines,
   requireReadyAiEngines,
   splitReadyAiEngines,
@@ -16,8 +17,19 @@ vi.mock("../providers/aiEngineEvidence", () => ({
   ownAiEngineView: mocks.ownEngine,
 }));
 
-const ready = { available: true, label: "agy · m", reason: null };
-const off = { available: false, label: null, reason: "It isn't reachable." };
+const ready = {
+  connected: true,
+  available: true,
+  label: "agy · m",
+  reason: null,
+};
+const off = {
+  connected: false,
+  available: false,
+  label: null,
+  reason: "It isn't reachable.",
+};
+const offline = { ...off, connected: true };
 
 beforeEach(() => {
   mocks.dataforseo.mockReset().mockResolvedValue(false);
@@ -39,6 +51,18 @@ describe("AI visibility providers", () => {
     expect(offeredAiEngines({ dataforseo: false, ownEngine: off })).toContain(
       "chatgpt",
     );
+  });
+
+  it("keeps the own engine while its computer is off", async () => {
+    expect(offeredAiEngines({ dataforseo: false, ownEngine: offline })).toEqual(
+      ["own_ai"],
+    );
+    mocks.ownEngine.mockResolvedValue(offline);
+    expect(await defaultAiEngine()).toBe("own_ai");
+    expect(await splitReadyAiEngines(["own_ai"])).toMatchObject({
+      ready: [],
+      skipped: ["own_ai"],
+    });
   });
 
   it("collects each engine only through its own provider", async () => {

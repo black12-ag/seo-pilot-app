@@ -42,7 +42,7 @@ const NO_AI_MESSAGE =
 const API_KEY_MISSING_MESSAGE =
   "API key mode is selected in Settings, but OPENROUTER_API_KEY isn't set. Add the key, or choose your own AI subscription.";
 const ENGINE_UNREACHABLE_MESSAGE =
-  "The AI engine service isn't reachable. Start it, or remove AI_ENGINE_URL to use the API key.";
+  "The AI engine service isn't reachable. Turn on the computer it runs on, or start the service.";
 
 const GATEWAY_BASE_URL =
   "https://every-app-gateway.invalid/api/ai/openrouter/api/v1";

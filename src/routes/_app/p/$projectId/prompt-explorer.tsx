@@ -7,7 +7,7 @@ import { OpenRouterKeyGate } from "@/client/features/ai-visibility/OpenRouterKey
 import { ProjectWebsiteGate } from "@/client/features/projects/ProjectWebsiteGate";
 import {
   useDataforseoConfigured,
-  useOwnAiEngineAvailable,
+  useOwnAiEngineConnected,
 } from "@/client/features/dataforseo/useDataforseoStatus";
 import { queryClient } from "@/client/tanstack-db/queryClient";
 import {
@@ -32,7 +32,7 @@ function PromptExplorerRoute() {
   const search = Route.useSearch();
   // With no DataForSEO key, the own AI engine is the default model.
   const dataforseo = useDataforseoConfigured();
-  const ownAiEngine = useOwnAiEngineAvailable();
+  const ownAiEngine = useOwnAiEngineConnected();
   const ownOnly = dataforseo === false && ownAiEngine;
   // One object per URL, so the page's search tabs only react to real changes.
   const urlState = useMemo(

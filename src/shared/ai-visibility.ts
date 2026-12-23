@@ -92,6 +92,9 @@ export interface AiCapability {
 }
 /** This installation's own AI engine, as AI visibility can use it. */
 export interface AiOwnEngine {
+  /** Set up here, even if it can't answer now, such as its computer being off. */
+  connected: boolean;
+  /** It can answer now. */
   available: boolean;
   /** Which engine and model answer, such as "agy · Gemini 3.8 Flash (Low)". */
   label: string | null;

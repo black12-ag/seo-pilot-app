@@ -45,11 +45,7 @@ export function DataforseoOptionalState({
 const FREE_ALTERNATIVES: Record<
   FreeAlternative,
   {
-    to:
-      | "/p/$projectId/search-performance"
-      | "/p/$projectId/rank-tracking"
-      | "/p/$projectId/keywords"
-      | "/p/$projectId/backlinks";
+    to: "/p/$projectId/search-performance" | "/p/$projectId/rank-tracking";
     label: string;
     detail: string;
   }
@@ -65,17 +61,6 @@ const FREE_ALTERNATIVES: Record<
     label: "Rank Tracking",
     detail: "your own keywords' average positions from Search Console, daily",
   },
-  keywords: {
-    to: "/p/$projectId/keywords",
-    label: "Keyword Research",
-    detail:
-      "the queries your site already gets impressions for, and those close to page one",
-  },
-  backlinks: {
-    to: "/p/$projectId/backlinks",
-    label: "Backlinks",
-    detail: "sites that link to you and your competitors, from Common Crawl",
-  },
 };
 
 /** Free pages that cover part of what a gated page does, for the own site. */
@@ -90,8 +75,8 @@ function FreeAlternatives({
     <div className="mt-4 rounded-lg border p-4">
       <h2 className="text-sm font-medium">Free without a key</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Competitor data has no free, legitimate source, but these work for your
-        own site at no cost:
+        This data has no free, legitimate source, but these work for your own
+        site at no cost:
       </p>
       <ul className="mt-3 flex flex-col gap-2 text-sm">
         {alternatives.map((key) => {
@@ -129,7 +114,7 @@ export function DataforseoPageGate({ children }: { children: ReactNode }) {
   });
   const page = dataforseoPageFor(
     pathname,
-    status.data?.ownAiEngine.available ?? false,
+    status.data?.ownAiEngine.connected ?? false,
   );
   if (!gated) return children;
   if (status.isPending)

@@ -33,17 +33,18 @@ export async function loadAiProviders(): Promise<AiProviders> {
 /**
  * The engines offered for tracking, the default first. With no DataForSEO
  * key, the own AI engine replaces its engines. With neither, DataForSEO's
- * engines stay listed so setup still works and says what is missing.
+ * engines stay listed so setup still works and says what is missing. An own
+ * engine that is offline stays listed, so saved trackers keep it.
  */
 export function offeredAiEngines(providers: AiProviders): AiEngine[] {
-  if (!providers.ownEngine.available) return DATAFORSEO_ENGINES;
+  if (!providers.ownEngine.connected) return DATAFORSEO_ENGINES;
   return providers.dataforseo ? [...DATAFORSEO_ENGINES, "own_ai"] : ["own_ai"];
 }
 
 /** ChatGPT with a DataForSEO key, else the own AI engine when it is set up. */
 export async function defaultAiEngine(): Promise<AiEngine> {
   if (await hasDataforseoAccess()) return "chatgpt";
-  return (await ownAiEngineView()).available ? "own_ai" : "chatgpt";
+  return (await ownAiEngineView()).connected ? "own_ai" : "chatgpt";
 }
 
 /**

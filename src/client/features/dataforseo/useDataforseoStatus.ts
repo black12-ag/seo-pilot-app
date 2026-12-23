@@ -20,11 +20,11 @@ export function useNeedsDataforseoKey(enabled = true) {
   const status = useQuery({ ...dataforseoStatusQueryOptions(), enabled }).data;
   return (path: string) =>
     status?.configured === false &&
-    dataforseoPageFor(path, status.ownAiEngine.available) !== null;
+    dataforseoPageFor(path, status.ownAiEngine.connected) !== null;
 }
 
-/** Whether the installation's own AI engine can answer AI visibility prompts. */
-export function useOwnAiEngineAvailable(enabled = true): boolean {
+/** Whether the installation has its own AI engine, even if it's offline now. */
+export function useOwnAiEngineConnected(enabled = true): boolean {
   const query = useQuery({ ...dataforseoStatusQueryOptions(), enabled });
-  return query.data?.ownAiEngine.available ?? false;
+  return query.data?.ownAiEngine.connected ?? false;
 }

@@ -3,14 +3,12 @@ import { dataforseoPageFor } from "./dataforseoPages";
 
 describe("dataforseoPageFor", () => {
   it.each([
-    "/p/abc/keyword-gap",
-    "/p/abc/domain",
     "/p/abc/ai-visibility",
     "/p/abc/ai-visibility/research",
     "/p/abc/ai-visibility/sources",
     "/p/abc/prompt-explorer",
     "/p/abc/local-seo",
-    "/p/$projectId/domain",
+    "/p/$projectId/local-seo",
   ])("gates %s", (path) => {
     expect(dataforseoPageFor(path)).not.toBeNull();
   });
@@ -19,6 +17,8 @@ describe("dataforseoPageFor", () => {
     "/p/abc",
     "/p/abc/opportunities",
     "/p/abc/backlinks",
+    "/p/abc/domain",
+    "/p/abc/keyword-gap",
     "/p/abc/keywords",
     "/p/$projectId/keywords",
     "/p/abc/rank-tracking",
@@ -51,7 +51,7 @@ describe("dataforseoPageFor", () => {
     expect(dataforseoPageFor(path, false)).not.toBeNull();
   });
 
-  it.each(["/p/abc/brand-lookup", "/p/abc/keyword-gap", "/p/abc/local-seo"])(
+  it.each(["/p/abc/brand-lookup", "/p/abc/local-seo"])(
     "keeps %s gated with only the own AI engine",
     (path) => {
       expect(dataforseoPageFor(path, true)).not.toBeNull();

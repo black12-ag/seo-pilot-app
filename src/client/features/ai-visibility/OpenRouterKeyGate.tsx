@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { KeyRound } from "lucide-react";
+import { KeyRound, PowerOff } from "lucide-react";
 import { GateCard } from "@/client/components/GateCard";
 import { QueryError } from "@/client/components/QueryState";
 import { SkeletonPageContent } from "@/client/components/SkeletonPresets";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/client/components/ui/alert";
 import { Button } from "@/client/components/ui/button";
+import { useOwnAiEngineConnected } from "@/client/features/dataforseo/useDataforseoStatus";
 import { useSamAccess } from "@/client/features/sam/useSamAccess";
 
 /**
@@ -21,6 +27,7 @@ export function OpenRouterKeyGate({
   children: ReactNode;
 }) {
   const access = useSamAccess(projectId);
+  const ownAiEngine = useOwnAiEngineConnected();
   if (access.status === "ready") return children;
   if (access.status === "checking") return <SkeletonPageContent />;
   if (access.status === "error")
@@ -31,6 +38,29 @@ export function OpenRouterKeyGate({
         onRetry={access.onRetry}
         isRetrying={access.isRetrying}
       />
+    );
+  // Set up, but it can't answer now, such as its computer being off. Saved
+  // results still open.
+  if (ownAiEngine)
+    return (
+      <>
+        <Alert variant="warning">
+          <PowerOff />
+          <AlertTitle>Your AI can&apos;t answer right now</AlertTitle>
+          <AlertDescription>
+            <p>{access.errorMessage} You can still see saved results.</p>
+            <Button
+              size="sm"
+              variant="outline"
+              pending={access.isRefetching}
+              onClick={access.onRetry}
+            >
+              Check again
+            </Button>
+          </AlertDescription>
+        </Alert>
+        {children}
+      </>
     );
   return (
     <div className="grid min-h-[calc(100dvh-8rem)] place-items-center">

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
@@ -14,17 +14,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/client/components/ui/card";
-import { Checkbox } from "@/client/components/ui/checkbox";
-import { Input } from "@/client/components/ui/input";
+import { FreeKeywordGap } from "@/client/features/free-research/FreeKeywordGap";
 import {
   getKeywordGapSetup,
   runKeywordGap,
 } from "@/serverFunctions/keywordInsights";
 import { aiMarketLabel } from "@/shared/ai-visibility";
-import { domainField } from "@/types/schemas/domain";
+import { CompetitorPicker, MAX_COMPETITORS } from "./CompetitorPicker";
 import { KeywordGapResults } from "./KeywordGapResults";
-
-const MAX_COMPETITORS = 3;
 
 type Setup = Awaited<ReturnType<typeof getKeywordGapSetup>>;
 
@@ -39,10 +36,25 @@ export function KeywordGapPage({ projectId }: { projectId: string }) {
       <div className="mx-auto max-w-6xl space-y-4">
         <PageHeader
           title="Keyword gap"
-          description="See which keywords competitors rank for that your site doesn't, and where you overlap."
+          description="See what competitors cover that your site doesn't, and where you overlap."
         />
         <QueryState query={query} errorFallback="Couldn't load keyword gap.">
-          {(setup) => <KeywordGapBody projectId={projectId} setup={setup} />}
+          {(setup) =>
+            !setup.projectDomain ? (
+              <NeedsSetup
+                projectId={projectId}
+                reason="project_domain_missing"
+              />
+            ) : setup.providerConfigured ? (
+              <KeywordGapBody projectId={projectId} setup={setup} />
+            ) : (
+              <FreeKeywordGap
+                projectId={projectId}
+                projectDomain={setup.projectDomain}
+                competitors={setup.competitors}
+              />
+            )
+          }
         </QueryState>
       </div>
     </div>
@@ -96,9 +108,6 @@ function KeywordGapBody({
   setup: Setup;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const [typed, setTyped] = useState<string[]>([]);
-  const [draft, setDraft] = useState("");
-  const [draftError, setDraftError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
 
   const gap = useMutation({
@@ -107,50 +116,6 @@ function KeywordGapBody({
         data: { projectId, competitors, confirmedPaidWork: true },
       }),
   });
-
-  if (!setup.projectDomain) {
-    return <NeedsSetup projectId={projectId} reason="project_domain_missing" />;
-  }
-  if (!setup.providerConfigured) {
-    return (
-      <NeedsSetup projectId={projectId} reason="provider_not_configured" />
-    );
-  }
-
-  const options = [
-    ...setup.competitors,
-    ...typed
-      .filter((domain) =>
-        setup.competitors.every((saved) => saved.domain !== domain),
-      )
-      .map((domain) => ({ domain, name: null })),
-  ];
-  const atLimit = selected.length >= MAX_COMPETITORS;
-
-  function toggle(domain: string, checked: boolean) {
-    setSelected((current) =>
-      checked
-        ? [...current, domain].slice(0, MAX_COMPETITORS)
-        : current.filter((item) => item !== domain),
-    );
-  }
-
-  function addTyped(event: FormEvent) {
-    event.preventDefault();
-    const parsed = domainField.safeParse(draft);
-    if (!parsed.success) {
-      setDraftError("Enter a valid domain like example.com");
-      return;
-    }
-    if (parsed.data === setup.projectDomain) {
-      setDraftError("That's this project's own domain.");
-      return;
-    }
-    setDraftError(null);
-    setDraft("");
-    setTyped((current) => [...new Set([...current, parsed.data])]);
-    if (!selected.includes(parsed.data)) toggle(parsed.data, true);
-  }
 
   const result = gap.data;
   return (
@@ -172,47 +137,12 @@ function KeywordGapBody({
               </AlertDescription>
             </Alert>
           )}
-          {options.length > 0 ? (
-            <ul className="space-y-2">
-              {options.map(({ domain, name }) => {
-                const checked = selected.includes(domain);
-                return (
-                  <li key={domain}>
-                    <label className="flex items-center gap-2">
-                      <Checkbox
-                        checked={checked}
-                        disabled={!checked && atLimit}
-                        onCheckedChange={(next) => toggle(domain, next)}
-                      />
-                      <span>{name ? `${name} (${domain})` : domain}</span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">
-              No saved competitors yet. Type a domain below.
-            </p>
-          )}
-          <form className="flex flex-wrap gap-2" onSubmit={addTyped}>
-            <Input
-              aria-label="Competitor domain"
-              aria-invalid={draftError ? true : undefined}
-              placeholder="competitor.com"
-              className="max-w-xs"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-            />
-            <Button type="submit" variant="outline" disabled={atLimit}>
-              Add domain
-            </Button>
-          </form>
-          {draftError ? (
-            <p role="alert" className="text-destructive">
-              {draftError}
-            </p>
-          ) : null}
+          <CompetitorPicker
+            projectDomain={setup.projectDomain}
+            saved={setup.competitors}
+            selected={selected}
+            onSelectedChange={setSelected}
+          />
           <div className="flex flex-wrap items-center gap-3">
             <Button
               disabled={selected.length === 0}

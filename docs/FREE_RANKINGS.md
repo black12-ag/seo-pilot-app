@@ -43,12 +43,26 @@ Impressions are how often your site was shown, not search volume. Only queries
 your site appeared for are listed. Select queries to save them to Saved
 Keywords; they also appear in Keyword Clusters.
 
+## Keyword Gap and Domain Overview
+
+With no key, these two pages read public web pages with SEO Pilot's own crawler.
+It reads up to 20 pages of each site, follows robots.txt, and keeps the result
+for a day.
+
+- **Keyword Gap** compares the titles and headings on up to three competitors'
+  pages with your own pages and Search Console queries. It lists the topics only
+  they cover and the ones you share. It shows what they write about, not what
+  they rank for.
+- **Domain Overview** shows how many pages a site's sitemap lists, its largest
+  sections, and the title and description of the pages it read. For your site
+  and saved competitors it adds the number of sites linking to them, once
+  [free backlinks](FREE_BACKLINKS.md) are prepared.
+
 ## What still needs a key
 
-Keyword Gap, Domain Overview for other sites and Local SEO need data about
-other sites, which has no free and legitimate source. With no key, those pages
-point you to the free pages above, GSC Insights (your own site's totals, top
-queries and top pages) and [free backlinks](FREE_BACKLINKS.md).
+Other sites' rankings, traffic and search volume, and Local SEO's Google Maps
+rankings, have no free and legitimate source. AI visibility pages need either a
+key or [your own AI engine](AI_ENGINE.md), which is free to run.
 
 ## For agents (MCP)
 

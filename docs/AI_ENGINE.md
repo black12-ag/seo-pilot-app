@@ -98,6 +98,31 @@ AI_ENGINE_TOKEN=the-token
 
 These settings limit where the service can write. They don't limit its network, and they don't stop a process reading the token from the service's environment. This unit hasn't been tested on Linux yet.
 
+### On another computer, such as a Mac
+
+The engine doesn't have to run on the server. Keep it off a server that handles payments and run it on a computer of your own instead. SEO Pilot reaches it over HTTPS, for example through a Cloudflare Tunnel that forwards one hostname to `http://127.0.0.1:8719`:
+
+```sh
+AI_ENGINE_URL=https://ai.example.com
+AI_ENGINE_TOKEN=the-same-token
+```
+
+The token is what protects that address, so keep it long and private. When the computer is off or asleep, the AI pages say so and still show saved results. New answers wait until it's back.
+
+On a Mac, `services/ai-engine/macos.sb` blocks the engine and everything it starts from reading or changing your home folder, apart from its own folder, the Homebrew folder and the `claude` binary. It expects the files in `~/.seo-pilot-ai-engine/app` and a separate sign-in:
+
+```sh
+mkdir -p ~/.seo-pilot-ai-engine/{claude,tmp}
+cp -R services/ai-engine ~/.seo-pilot-ai-engine/app
+export CLAUDE_CONFIG_DIR=~/.seo-pilot-ai-engine/claude
+claude auth login
+cd ~/.seo-pilot-ai-engine/tmp
+TMPDIR=$PWD AI_ENGINE_TOKEN=the-same-token \
+  sandbox-exec -D HOME="$HOME" -f ../app/macos.sb node ../app/server.mjs
+```
+
+Apple marks `sandbox-exec` as deprecated, so check it still works after a macOS update.
+
 ## Settings
 
 | Variable                                                              | Default                             | Meaning                                |

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { matchAiBrand } from "../services/aiVisibilityMatching";
 import {
   askOwnAiEngine,
+  ownAiEngineView,
   parseAiEngineAnswer,
   resolveOwnAiEngine,
 } from "./aiEngineEvidence";
@@ -100,6 +101,25 @@ describe("resolveOwnAiEngine", () => {
     });
     mocks.route.mockResolvedValue({ access: null, message: "Not reachable." });
     expect(await resolveOwnAiEngine()).toEqual({
+      available: false,
+      reason: "Not reachable.",
+    });
+  });
+});
+
+describe("ownAiEngineView", () => {
+  it("tells an engine that is offline from one that was never set up", async () => {
+    mocks.route.mockResolvedValue({ access: null, message: "Not reachable." });
+    expect(await ownAiEngineView()).toMatchObject({
+      connected: false,
+      available: false,
+    });
+    mocks.env = {
+      AI_ENGINE_URL: "https://ai.example.com",
+      AI_ENGINE_TOKEN: "t".repeat(32),
+    };
+    expect(await ownAiEngineView()).toMatchObject({
+      connected: true,
       available: false,
       reason: "Not reachable.",
     });

@@ -1,6 +1,9 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { refusesAiEngine } from "@/server/lib/aiEngine/client";
+import {
+  getAiEngineConnection,
+  refusesAiEngine,
+} from "@/server/lib/aiEngine/client";
 import { subscriptionRun } from "@/server/lib/aiEngine/billing";
 import {
   buildChatAgentModel,
@@ -59,9 +62,16 @@ export async function resolveOwnAiEngine(): Promise<OwnEngine> {
 /** The tracker view of the engine, without the access itself. */
 export async function ownAiEngineView(): Promise<AiOwnEngine> {
   const engine = await resolveOwnAiEngine();
-  return engine.available
-    ? { available: true, label: engine.label, reason: null }
-    : { available: false, label: null, reason: engine.reason };
+  if (engine.available)
+    return {
+      connected: true,
+      available: true,
+      label: engine.label,
+      reason: null,
+    };
+  const connected =
+    getAiEngineConnection((await getWorkersEnv()) ?? {}) !== null;
+  return { connected, available: false, label: null, reason: engine.reason };
 }
 
 /**

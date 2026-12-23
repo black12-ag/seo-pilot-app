@@ -1,16 +1,13 @@
 export const DATAFORSEO_OPTIONAL_LABEL = "Optional: needs a DataForSEO key";
 
 /** A free page that covers part of what a gated page does. */
-export type FreeAlternative =
-  | "search-performance"
-  | "rank-tracking"
-  | "keywords"
-  | "backlinks";
+export type FreeAlternative = "search-performance" | "rank-tracking";
 
 // The pages that can't do anything with no DataForSEO key, by the path segment
 // after /p/<project>. Everything under them is gated, and the sidebar marks them.
 // Free with no key, so not here: Backlinks (Common Crawl data), Keyword
-// Research and Rank Tracking (the site's own Search Console data).
+// Research and Rank Tracking (the site's own Search Console data), Keyword Gap
+// and Domain Overview (public pages read with our own crawler).
 const DATAFORSEO_PAGES: Record<
   string,
   {
@@ -21,16 +18,6 @@ const DATAFORSEO_PAGES: Record<
     ownAiEngine?: boolean;
   }
 > = {
-  "keyword-gap": {
-    title: "Keyword Gap",
-    gives: "the keywords competitors rank for that you don't",
-    alternatives: ["keywords", "rank-tracking", "backlinks"],
-  },
-  domain: {
-    title: "Domain Overview",
-    gives: "any site's traffic, top keywords and pages",
-    alternatives: ["search-performance", "keywords", "backlinks"],
-  },
   "ai-visibility": {
     title: "AI Visibility",
     gives: "what AI engines answer for your prompts, and who they cite",
