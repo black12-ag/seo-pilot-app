@@ -1,5 +1,6 @@
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { AccountLink } from "../AccountLink";
 import { REPO_URL } from "../landing/landingLinks";
 
 type PublicSkill = {
@@ -19,7 +20,7 @@ export function skillTitle(name: string) {
     .join(" ");
 }
 
-function Header() {
+function Header({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="doc-nav">
       <a className="doc-logo" href="/welcome">
@@ -29,9 +30,7 @@ function Header() {
       <nav aria-label="Main navigation">
         <a href="/docs/skills">Skills</a>
         <a href={REPO_URL}>GitHub</a>
-        <a className="pill" href="/sign-in">
-          Sign in
-        </a>
+        <AccountLink className="pill" signedIn={signedIn} />
       </nav>
     </header>
   );
@@ -49,10 +48,16 @@ function Footer() {
   );
 }
 
-export function SkillIndexPage({ skills }: { skills: PublicSkill[] }) {
+export function SkillIndexPage({
+  skills,
+  signedIn,
+}: {
+  skills: PublicSkill[];
+  signedIn: boolean;
+}) {
   return (
     <>
-      <Header />
+      <Header signedIn={signedIn} />
       <main className="doc-main">
         <p className="eyebrow">
           <span className="dot" aria-hidden="true" />
@@ -81,10 +86,16 @@ export function SkillIndexPage({ skills }: { skills: PublicSkill[] }) {
   );
 }
 
-export function SkillPage({ skill }: { skill: PublicSkill }) {
+export function SkillPage({
+  skill,
+  signedIn,
+}: {
+  skill: PublicSkill;
+  signedIn: boolean;
+}) {
   return (
     <>
-      <Header />
+      <Header signedIn={signedIn} />
       <main className="doc-main">
         <p className="eyebrow">
           <span className="dot" aria-hidden="true" />

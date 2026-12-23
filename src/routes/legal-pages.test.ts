@@ -1,12 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("cloudflare:workers", () => ({
+  env: { AUTH_MODE: "password", BETTER_AUTH_URL: "https://seo.example.com" },
+}));
 import { Route as PrivacyRoute } from "./privacy";
 import { Route as TermsRoute } from "./terms";
 
-type Handlers = { server: { handlers: { GET: () => Response } } };
+type Handlers = {
+  server: {
+    handlers: { GET: (input: { request: Request }) => Promise<Response> };
+  };
+};
 
 async function read(route: unknown) {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only the static handler is read
-  return (route as { options: Handlers }).options.server.handlers.GET().text();
+  const { handlers } = (route as { options: Handlers }).options.server;
+  const request = new Request("https://seo.example.com/privacy");
+  return (await handlers.GET({ request })).text();
 }
 
 describe("legal pages", () => {

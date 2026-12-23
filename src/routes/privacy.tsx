@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isSignedIn } from "@/server/lib/publicSession";
 import { LEGAL_CONTACT_EMAIL, legalPageResponse } from "@/shared/legalPage";
 
 const body = `
@@ -73,7 +74,8 @@ const body = `
 export const Route = createFileRoute("/privacy")({
   server: {
     handlers: {
-      GET: () => legalPageResponse("Privacy Policy", body),
+      GET: async ({ request }) =>
+        legalPageResponse("Privacy Policy", body, await isSignedIn(request)),
     },
   },
 });

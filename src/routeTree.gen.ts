@@ -60,6 +60,7 @@ import { Route as STokenIndexRouteImport } from './routes/s/$token/index'
 import { Route as STokenOgDotpngRouteImport } from './routes/s/$token/og[.]png'
 import { Route as STokenRawRouteImport } from './routes/s/$token/raw'
 import { Route as AppPProjectIdIndexRouteImport } from './routes/_app/p/$projectId/index'
+import { Route as AppPProjectIdActivityRouteImport } from './routes/_app/p/$projectId/activity'
 import { Route as AppPProjectIdAiVisibilityRouteImport } from './routes/_app/p/$projectId/ai-visibility'
 import { Route as AppPProjectIdBacklinksRouteImport } from './routes/_app/p/$projectId/backlinks'
 import { Route as AppPProjectIdBrandLookupRouteImport } from './routes/_app/p/$projectId/brand-lookup'
@@ -78,6 +79,7 @@ import { Route as AppPProjectIdSavedRouteImport } from './routes/_app/p/$project
 import { Route as AppPProjectIdSearchPerformanceRouteImport } from './routes/_app/p/$projectId/search-performance'
 import { Route as AppPProjectIdSettingsRouteImport } from './routes/_app/p/$projectId/settings'
 import { Route as AppPProjectIdSkillsRouteImport } from './routes/_app/p/$projectId/skills'
+import { Route as AppPProjectIdViewSourceRouteImport } from './routes/_app/p/$projectId/view-source'
 import { Route as ApiGa4OauthCallbackRouteImport } from './routes/api/ga4/oauth/callback'
 import { Route as ApiGscOauthCallbackRouteImport } from './routes/api/gsc/oauth/callback'
 import { Route as AppPProjectIdAiVisibilityIndexRouteImport } from './routes/_app/p/$projectId/ai-visibility/index'
@@ -359,6 +361,11 @@ const AppPProjectIdIndexRoute = AppPProjectIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppPProjectIdRouteRoute,
 } as any)
+const AppPProjectIdActivityRoute = AppPProjectIdActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppPProjectIdRouteRoute,
+} as any)
 const AppPProjectIdAiVisibilityRoute =
   AppPProjectIdAiVisibilityRouteImport.update({
     id: '/ai-visibility',
@@ -454,6 +461,11 @@ const AppPProjectIdSettingsRoute = AppPProjectIdSettingsRouteImport.update({
 const AppPProjectIdSkillsRoute = AppPProjectIdSkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
+  getParentRoute: () => AppPProjectIdRouteRoute,
+} as any)
+const AppPProjectIdViewSourceRoute = AppPProjectIdViewSourceRouteImport.update({
+  id: '/view-source',
+  path: '/view-source',
   getParentRoute: () => AppPProjectIdRouteRoute,
 } as any)
 const ApiGa4OauthCallbackRoute = ApiGa4OauthCallbackRouteImport.update({
@@ -645,6 +657,7 @@ export interface FileRoutesByFullPath {
   '/onboarding/': typeof AuthenticatedOnboardingIndexRoute
   '/docs/skills/': typeof DocsSkillsIndexRoute
   '/s/$token/': typeof STokenIndexRoute
+  '/p/$projectId/activity': typeof AppPProjectIdActivityRoute
   '/p/$projectId/ai-visibility': typeof AppPProjectIdAiVisibilityRouteWithChildren
   '/p/$projectId/backlinks': typeof AppPProjectIdBacklinksRoute
   '/p/$projectId/brand-lookup': typeof AppPProjectIdBrandLookupRoute
@@ -663,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/search-performance': typeof AppPProjectIdSearchPerformanceRoute
   '/p/$projectId/settings': typeof AppPProjectIdSettingsRouteWithChildren
   '/p/$projectId/skills': typeof AppPProjectIdSkillsRoute
+  '/p/$projectId/view-source': typeof AppPProjectIdViewSourceRoute
   '/api/ga4/oauth/callback': typeof ApiGa4OauthCallbackRoute
   '/api/gsc/oauth/callback': typeof ApiGscOauthCallbackRoute
   '/p/$projectId/': typeof AppPProjectIdIndexRoute
@@ -735,6 +749,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingIndexRoute
   '/docs/skills': typeof DocsSkillsIndexRoute
   '/s/$token': typeof STokenIndexRoute
+  '/p/$projectId/activity': typeof AppPProjectIdActivityRoute
   '/p/$projectId/backlinks': typeof AppPProjectIdBacklinksRoute
   '/p/$projectId/brand-lookup': typeof AppPProjectIdBrandLookupRoute
   '/p/$projectId/context': typeof AppPProjectIdContextRoute
@@ -749,6 +764,7 @@ export interface FileRoutesByTo {
   '/p/$projectId/saved': typeof AppPProjectIdSavedRoute
   '/p/$projectId/search-performance': typeof AppPProjectIdSearchPerformanceRoute
   '/p/$projectId/skills': typeof AppPProjectIdSkillsRoute
+  '/p/$projectId/view-source': typeof AppPProjectIdViewSourceRoute
   '/api/ga4/oauth/callback': typeof ApiGa4OauthCallbackRoute
   '/api/gsc/oauth/callback': typeof ApiGscOauthCallbackRoute
   '/p/$projectId': typeof AppPProjectIdIndexRoute
@@ -827,6 +843,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding/': typeof AuthenticatedOnboardingIndexRoute
   '/docs/skills/': typeof DocsSkillsIndexRoute
   '/s/$token/': typeof STokenIndexRoute
+  '/_app/p/$projectId/activity': typeof AppPProjectIdActivityRoute
   '/_app/p/$projectId/ai-visibility': typeof AppPProjectIdAiVisibilityRouteWithChildren
   '/_app/p/$projectId/backlinks': typeof AppPProjectIdBacklinksRoute
   '/_app/p/$projectId/brand-lookup': typeof AppPProjectIdBrandLookupRoute
@@ -845,6 +862,7 @@ export interface FileRoutesById {
   '/_app/p/$projectId/search-performance': typeof AppPProjectIdSearchPerformanceRoute
   '/_app/p/$projectId/settings': typeof AppPProjectIdSettingsRouteWithChildren
   '/_app/p/$projectId/skills': typeof AppPProjectIdSkillsRoute
+  '/_app/p/$projectId/view-source': typeof AppPProjectIdViewSourceRoute
   '/api/ga4/oauth/callback': typeof ApiGa4OauthCallbackRoute
   '/api/gsc/oauth/callback': typeof ApiGscOauthCallbackRoute
   '/_app/p/$projectId/': typeof AppPProjectIdIndexRoute
@@ -921,6 +939,7 @@ export interface FileRouteTypes {
     | '/onboarding/'
     | '/docs/skills/'
     | '/s/$token/'
+    | '/p/$projectId/activity'
     | '/p/$projectId/ai-visibility'
     | '/p/$projectId/backlinks'
     | '/p/$projectId/brand-lookup'
@@ -939,6 +958,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/search-performance'
     | '/p/$projectId/settings'
     | '/p/$projectId/skills'
+    | '/p/$projectId/view-source'
     | '/api/ga4/oauth/callback'
     | '/api/gsc/oauth/callback'
     | '/p/$projectId/'
@@ -1011,6 +1031,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/docs/skills'
     | '/s/$token'
+    | '/p/$projectId/activity'
     | '/p/$projectId/backlinks'
     | '/p/$projectId/brand-lookup'
     | '/p/$projectId/context'
@@ -1025,6 +1046,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/saved'
     | '/p/$projectId/search-performance'
     | '/p/$projectId/skills'
+    | '/p/$projectId/view-source'
     | '/api/ga4/oauth/callback'
     | '/api/gsc/oauth/callback'
     | '/p/$projectId'
@@ -1102,6 +1124,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding/'
     | '/docs/skills/'
     | '/s/$token/'
+    | '/_app/p/$projectId/activity'
     | '/_app/p/$projectId/ai-visibility'
     | '/_app/p/$projectId/backlinks'
     | '/_app/p/$projectId/brand-lookup'
@@ -1120,6 +1143,7 @@ export interface FileRouteTypes {
     | '/_app/p/$projectId/search-performance'
     | '/_app/p/$projectId/settings'
     | '/_app/p/$projectId/skills'
+    | '/_app/p/$projectId/view-source'
     | '/api/ga4/oauth/callback'
     | '/api/gsc/oauth/callback'
     | '/_app/p/$projectId/'
@@ -1544,6 +1568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIdIndexRouteImport
       parentRoute: typeof AppPProjectIdRouteRoute
     }
+    '/_app/p/$projectId/activity': {
+      id: '/_app/p/$projectId/activity'
+      path: '/activity'
+      fullPath: '/p/$projectId/activity'
+      preLoaderRoute: typeof AppPProjectIdActivityRouteImport
+      parentRoute: typeof AppPProjectIdRouteRoute
+    }
     '/_app/p/$projectId/ai-visibility': {
       id: '/_app/p/$projectId/ai-visibility'
       path: '/ai-visibility'
@@ -1668,6 +1699,13 @@ declare module '@tanstack/react-router' {
       path: '/skills'
       fullPath: '/p/$projectId/skills'
       preLoaderRoute: typeof AppPProjectIdSkillsRouteImport
+      parentRoute: typeof AppPProjectIdRouteRoute
+    }
+    '/_app/p/$projectId/view-source': {
+      id: '/_app/p/$projectId/view-source'
+      path: '/view-source'
+      fullPath: '/p/$projectId/view-source'
+      preLoaderRoute: typeof AppPProjectIdViewSourceRouteImport
       parentRoute: typeof AppPProjectIdRouteRoute
     }
     '/api/ga4/oauth/callback': {
@@ -1929,6 +1967,7 @@ const AppPProjectIdSettingsRouteWithChildren =
   )
 
 interface AppPProjectIdRouteRouteChildren {
+  AppPProjectIdActivityRoute: typeof AppPProjectIdActivityRoute
   AppPProjectIdAiVisibilityRoute: typeof AppPProjectIdAiVisibilityRouteWithChildren
   AppPProjectIdBacklinksRoute: typeof AppPProjectIdBacklinksRoute
   AppPProjectIdBrandLookupRoute: typeof AppPProjectIdBrandLookupRoute
@@ -1947,6 +1986,7 @@ interface AppPProjectIdRouteRouteChildren {
   AppPProjectIdSearchPerformanceRoute: typeof AppPProjectIdSearchPerformanceRoute
   AppPProjectIdSettingsRoute: typeof AppPProjectIdSettingsRouteWithChildren
   AppPProjectIdSkillsRoute: typeof AppPProjectIdSkillsRoute
+  AppPProjectIdViewSourceRoute: typeof AppPProjectIdViewSourceRoute
   AppPProjectIdIndexRoute: typeof AppPProjectIdIndexRoute
   AppPProjectIdContentContentIdRoute: typeof AppPProjectIdContentContentIdRoute
   AppPProjectIdContentReviewRoute: typeof AppPProjectIdContentReviewRoute
@@ -1959,6 +1999,7 @@ interface AppPProjectIdRouteRouteChildren {
 }
 
 const AppPProjectIdRouteRouteChildren: AppPProjectIdRouteRouteChildren = {
+  AppPProjectIdActivityRoute: AppPProjectIdActivityRoute,
   AppPProjectIdAiVisibilityRoute: AppPProjectIdAiVisibilityRouteWithChildren,
   AppPProjectIdBacklinksRoute: AppPProjectIdBacklinksRoute,
   AppPProjectIdBrandLookupRoute: AppPProjectIdBrandLookupRoute,
@@ -1977,6 +2018,7 @@ const AppPProjectIdRouteRouteChildren: AppPProjectIdRouteRouteChildren = {
   AppPProjectIdSearchPerformanceRoute: AppPProjectIdSearchPerformanceRoute,
   AppPProjectIdSettingsRoute: AppPProjectIdSettingsRouteWithChildren,
   AppPProjectIdSkillsRoute: AppPProjectIdSkillsRoute,
+  AppPProjectIdViewSourceRoute: AppPProjectIdViewSourceRoute,
   AppPProjectIdIndexRoute: AppPProjectIdIndexRoute,
   AppPProjectIdContentContentIdRoute: AppPProjectIdContentContentIdRoute,
   AppPProjectIdContentReviewRoute: AppPProjectIdContentReviewRoute,

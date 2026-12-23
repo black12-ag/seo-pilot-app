@@ -71,7 +71,7 @@ You need:
 - The audit, which is SEO Pilot's own crawler and needs no account.
 - Your own AI login, such as `agy`, through [the AI engine](docs/AI_ENGINE.md).
 
-You get site audits, Search Console and Analytics reports, website research, Opportunities built from that data, content drafts, reports and the SAM assistant. [Rank Tracking and Keyword Research](docs/FREE_RANKINGS.md) also work, from your own Search Console: daily average positions for your keywords, and the queries your site already shows up for. With [one monthly command](docs/FREE_BACKLINKS.md), Backlinks also shows which sites link to your site and your competitors, from Common Crawl's free public data.
+You get site audits, Search Console and Analytics reports, website research, Opportunities built from that data, content drafts, reports and the SAM assistant. View Source shows the code any page sends, with its SEO elements highlighted, and the Activity Log lists what ran and what failed. [Rank Tracking and Keyword Research](docs/FREE_RANKINGS.md) also work, from your own Search Console: daily average positions for your keywords, and the queries your site already shows up for. With [one monthly command](docs/FREE_BACKLINKS.md), Backlinks also shows which sites link to your site and your competitors, from Common Crawl's free public data.
 
 AI Visibility works too: Prompt Tracking, Prompt Explorer, Prompt Research and Citations ask your own AI engine. It answers from what the model knows, without a live web search, so its cited sources are links the model wrote and can be empty. Each answer says which engine and model gave it. See [AI visibility](docs/AI_ENGINE.md#ai-visibility).
 

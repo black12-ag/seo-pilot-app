@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { LandingPage } from "@/client/features/public-site/landing/LandingPage";
 import landingCss from "@/client/features/public-site/landing/landing.css?raw";
 import { REPO_URL } from "@/client/features/public-site/landing/landingLinks";
+import { isSignedIn } from "@/server/lib/publicSession";
 import { getPublicOrigin } from "@/server/mcp/public-origin";
+import { PUBLIC_PAGE_CACHE_HEADERS } from "@/shared/public-page-headers";
 
 function softwareJsonLd(origin: string) {
   return JSON.stringify({
@@ -27,8 +29,9 @@ function softwareJsonLd(origin: string) {
 export const Route = createFileRoute("/welcome")({
   server: {
     handlers: {
-      GET: ({ request }) => {
+      GET: async ({ request }) => {
         const origin = getPublicOrigin(request);
+        const signedIn = await isSignedIn(request);
         return new Response(
           "<!doctype html>" +
             renderToStaticMarkup(
@@ -92,7 +95,7 @@ export const Route = createFileRoute("/welcome")({
                   <script src="/landing-init.js" />
                 </head>
                 <body className="public-landing">
-                  <LandingPage />
+                  <LandingPage signedIn={signedIn} />
                   <script type="module" src="/landing.js" />
                 </body>
               </html>,
@@ -100,7 +103,7 @@ export const Route = createFileRoute("/welcome")({
           {
             headers: {
               "Content-Type": "text/html; charset=utf-8",
-              "Cache-Control": "public, max-age=0, must-revalidate",
+              ...PUBLIC_PAGE_CACHE_HEADERS,
               "Content-Security-Policy":
                 "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
               "X-Content-Type-Options": "nosniff",

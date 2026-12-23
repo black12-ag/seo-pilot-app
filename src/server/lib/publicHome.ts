@@ -4,6 +4,10 @@
 // session itself.
 const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/;
 
+export function hasSessionCookie(request: Request): boolean {
+  return SESSION_COOKIE.test(request.headers.get("cookie") ?? "");
+}
+
 export function publicHomeRedirect(
   request: Request,
   publicUrl: string,
@@ -11,7 +15,7 @@ export function publicHomeRedirect(
 ): Response | null {
   if (authMode !== "password" || request.method !== "GET") return null;
   if (new URL(publicUrl).pathname !== "/") return null;
-  if (SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return null;
+  if (hasSessionCookie(request)) return null;
   return new Response(null, {
     status: 302,
     headers: {

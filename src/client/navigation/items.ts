@@ -5,7 +5,9 @@ import {
   Brain,
   ChartLine,
   ClipboardCheck,
+  FileCode,
   FileText,
+  History,
   FilePenLine,
   Globe,
   GitCompare,
@@ -98,6 +100,16 @@ const projectNavItems = [
     icon: ClipboardCheck,
   },
   {
+    to: "/p/$projectId/view-source" as const,
+    label: "View Source",
+    icon: FileCode,
+  },
+  {
+    to: "/p/$projectId/activity" as const,
+    label: "Activity Log",
+    icon: History,
+  },
+  {
     to: "/p/$projectId/ai-visibility" as const,
     label: "Prompt Tracking",
     icon: ChartLine,
@@ -175,7 +187,11 @@ export function getProjectNavGroups(projectId: string) {
   return [
     {
       label: "Overview",
-      items: [byPath("/p/$projectId"), byPath("/p/$projectId/opportunities")],
+      items: [
+        byPath("/p/$projectId"),
+        byPath("/p/$projectId/opportunities"),
+        byPath("/p/$projectId/activity"),
+      ],
     },
     {
       label: "Research",
@@ -204,6 +220,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/local-seo"),
         byPath("/p/$projectId/saved"),
         byPath("/p/$projectId/audit"),
+        byPath("/p/$projectId/view-source"),
       ],
     },
     {

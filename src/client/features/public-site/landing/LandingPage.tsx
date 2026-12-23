@@ -1,3 +1,4 @@
+import { AccountLink } from "../AccountLink";
 import { ProductPreview } from "./ProductPreview";
 import { REPO_URL } from "./landingLinks";
 import {
@@ -15,7 +16,7 @@ import { FooterBar } from "./FooterBar";
 
 export { INSTALL_COMMAND, REPO_URL } from "./landingLinks";
 
-export function LandingPage() {
+export function LandingPage({ signedIn }: { signedIn: boolean }) {
   return (
     <>
       <svg className="liquid-defs" aria-hidden="true" focusable="false">
@@ -58,9 +59,7 @@ export function LandingPage() {
             </li>
           </ul>
           <div className="nav-end">
-            <a className="pill-button" href="/sign-in">
-              Sign in
-            </a>
+            <AccountLink className="pill-button" signedIn={signedIn} />
             <button
               className="burger"
               type="button"
@@ -86,7 +85,7 @@ export function LandingPage() {
               <a href={REPO_URL}>GitHub</a>
             </li>
             <li>
-              <a href="/sign-in">Sign in</a>
+              <AccountLink signedIn={signedIn} />
             </li>
           </ul>
         </div>

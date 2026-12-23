@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { PUBLIC_PAGE_CACHE_HEADERS } from "@/shared/public-page-headers";
 import skillDocsCss from "./skillDocs.css?raw";
 
 // Public, static skill documentation: no scripts, no app shell.
@@ -37,7 +38,7 @@ export function renderSkillDocument(input: {
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
+      ...PUBLIC_PAGE_CACHE_HEADERS,
       "Content-Security-Policy":
         "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
       "X-Content-Type-Options": "nosniff",
