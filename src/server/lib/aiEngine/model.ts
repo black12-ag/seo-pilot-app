@@ -32,6 +32,7 @@ function toUsage(usage: AiEngineGenerateResult["usage"]) {
 async function callEngine(
   connection: AiEngineConnection,
   options: CallOptions,
+  quick: boolean,
 ) {
   const request = buildEngineRequest(options);
   const reply = await generateWithAiEngine(
@@ -39,6 +40,7 @@ async function callEngine(
     {
       prompt: request.prompt,
       ...(request.schema ? { schema: request.schema } : {}),
+      ...(quick ? { quick } : {}),
     },
     options.abortSignal,
   );
@@ -65,17 +67,17 @@ async function callEngine(
 /** A model that runs on the operator's own logged-in CLI, through the service. */
 export function createAiEngineModel(
   connection: AiEngineConnection,
-  route: { engine: string; model: string },
+  route: { engine: string; model: string; quick: boolean },
 ): LanguageModelV3 {
   return {
     specificationVersion: "v3",
     provider: "seo-pilot-ai-engine",
     modelId: `${route.engine}/${route.model}`,
     supportedUrls: {},
-    doGenerate: (options) => callEngine(connection, options),
+    doGenerate: (options) => callEngine(connection, options, route.quick),
     // The CLIs answer in one piece, so a stream is that whole reply.
     doStream: async (options) => {
-      const result = await callEngine(connection, options);
+      const result = await callEngine(connection, options, route.quick);
       const stream: StreamResult["stream"] = new ReadableStream({
         start(controller) {
           controller.enqueue({

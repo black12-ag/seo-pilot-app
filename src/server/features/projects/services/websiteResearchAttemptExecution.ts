@@ -27,6 +27,7 @@ async function modelDescriptor() {
         access,
         await getOptionalEnvValue("OPENROUTER_MODEL"),
         "low",
+        "careful",
       )
     : null;
   return {

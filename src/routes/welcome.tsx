@@ -5,11 +5,11 @@ import landingCss from "@/client/features/public-site/landing/landing.css?raw";
 import { REPO_URL } from "@/client/features/public-site/landing/landingLinks";
 import { isSignedIn } from "@/server/lib/publicSession";
 import { getPublicOrigin } from "@/server/mcp/public-origin";
+import { jsonLd } from "@/shared/jsonLd";
 import { PUBLIC_PAGE_CACHE_HEADERS } from "@/shared/public-page-headers";
 
 function softwareJsonLd(origin: string) {
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  return jsonLd({
     "@type": "SoftwareApplication",
     name: "SEO Pilot",
     url: `${origin}/welcome`,
@@ -21,7 +21,7 @@ function softwareJsonLd(origin: string) {
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     codeRepository: REPO_URL,
-  }).replace(/</g, "\\u003c");
+  });
 }
 
 // Public static document, like the existing raw report routes: it bypasses
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/welcome")({
                   </title>
                   <meta
                     name="description"
-                    content="Self-hosted SEO and AI-search workspace: site audits, Google rankings and keyword ideas from Search Console, free backlinks and AI visibility. Install it with one command."
+                    content="Free, self-hosted SEO and AI-search workspace: site audits, real Google rankings, keyword ideas from Search Console, backlinks and AI visibility."
                   />
                   <meta name="theme-color" content="#f3f1ea" />
                   <meta

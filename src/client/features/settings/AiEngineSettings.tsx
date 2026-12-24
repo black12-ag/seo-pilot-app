@@ -39,6 +39,7 @@ const CHECK_LABELS = [
   ["web", "Web"],
   ["tools", "Tools"],
 ] as const;
+const SAME_MODEL = "Same as the main model";
 
 const isEngineId = (value: string): value is EngineId =>
   ENGINE_IDS.some((id) => id === value);
@@ -100,6 +101,37 @@ function EngineFacts({ status, engine }: { status: Status; engine: EngineId }) {
   );
 }
 
+function ModelSelect({
+  label,
+  value,
+  models,
+  onChange,
+}: {
+  label: string;
+  value: string | null;
+  models: string[];
+  onChange: (value: string | null) => void;
+}) {
+  return (
+    <Select
+      value={value}
+      items={models.map((model) => ({ value: model, label: model }))}
+      onValueChange={(next) => onChange(typeof next === "string" ? next : null)}
+    >
+      <SelectTrigger className="min-w-60" aria-label={label}>
+        <SelectValue placeholder="Choose a model" />
+      </SelectTrigger>
+      <SelectContent>
+        {models.map((model) => (
+          <SelectItem key={model} value={model}>
+            {model}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function ReadySettings({
   status,
   apiKeySet,
@@ -112,21 +144,27 @@ function ReadySettings({
   const current: EngineId = isEngineId(status.engine) ? status.engine : "api";
   const [engine, setEngine] = useState<EngineId>(current);
   const [model, setModel] = useState<string | null>(status.model);
+  const savedQuick = status.quickModel ?? null;
+  const [quickModel, setQuickModel] = useState<string | null>(savedQuick);
   useEffect(() => {
     setEngine(current);
     setModel(status.model);
-  }, [current, status.model]);
+    setQuickModel(savedQuick);
+  }, [current, status.model, savedQuick]);
   const detail = engine === "api" ? null : status.engines[engine];
   const models = detail?.models ?? [];
   const save = useMutation({
-    mutationFn: () => setAiEngine({ data: { engine, model } }),
+    mutationFn: () => setAiEngine({ data: { engine, model, quickModel } }),
     onSuccess: refresh,
   });
   const runTest = useMutation({
     mutationFn: () => testAiEngine({ data: { engine } }),
     onSettled: refresh,
   });
-  const changed = engine !== status.engine || model !== status.model;
+  const changed =
+    engine !== status.engine ||
+    model !== status.model ||
+    quickModel !== savedQuick;
   const items = ENGINE_IDS.map((value) => ({
     value,
     label: ENGINE_LABELS[value],
@@ -141,6 +179,7 @@ function ReadySettings({
         <dd>
           {isEngineId(status.engine) ? ENGINE_LABELS[current] : "Unknown"}
           {status.model ? `, ${status.model}` : ""}
+          {status.quickModel ? `, and ${status.quickModel} for checks` : ""}
         </dd>
         <dt className="text-muted-foreground">State</dt>
         <dd>
@@ -172,6 +211,7 @@ function ReadySettings({
                 ? null
                 : (status.engines[value]?.defaultModel ?? null),
             );
+            setQuickModel(null);
           }}
         >
           <SelectTrigger className="min-w-60" aria-label="AI engine">
@@ -186,24 +226,22 @@ function ReadySettings({
           </SelectContent>
         </Select>
         {engine !== "api" ? (
-          <Select
-            value={model}
-            items={models.map((value) => ({ value, label: value }))}
-            onValueChange={(value) =>
-              setModel(typeof value === "string" ? value : null)
-            }
-          >
-            <SelectTrigger className="min-w-60" aria-label="Model">
-              <SelectValue placeholder="Choose a model" />
-            </SelectTrigger>
-            <SelectContent>
-              {models.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {value}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <>
+            <ModelSelect
+              label="Model for plans and writing"
+              value={model}
+              models={models}
+              onChange={setModel}
+            />
+            <ModelSelect
+              label="Model for checks"
+              value={quickModel ?? SAME_MODEL}
+              models={[SAME_MODEL, ...models]}
+              onChange={(value) =>
+                setQuickModel(value === SAME_MODEL ? null : value)
+              }
+            />
+          </>
         ) : null}
         <Button
           disabled={!changed}
@@ -222,6 +260,12 @@ function ReadySettings({
           </Button>
         ) : null}
       </div>
+      {engine !== "api" ? (
+        <p className="text-sm text-muted-foreground">
+          The first model writes plans and drafts. The second does checks and
+          tracked questions, so a smaller one there uses less of your plan.
+        </p>
+      ) : null}
       <EngineFacts status={status} engine={engine} />
       {save.isError ? (
         <p className="text-sm text-destructive">

@@ -69,6 +69,12 @@ export function loadConfig(env = process.env) {
       120_000,
       "AI_ENGINE_QUEUE_WAIT_MS",
     ),
+    // No limit unless one is set.
+    dailyJobs: positiveInt(
+      env.AI_ENGINE_DAILY_JOBS,
+      null,
+      "AI_ENGINE_DAILY_JOBS",
+    ),
     binaries: {
       agy: binaryPath(env.AI_ENGINE_AGY_PATH, "AI_ENGINE_AGY_PATH"),
       claude: binaryPath(env.AI_ENGINE_CLAUDE_PATH, "AI_ENGINE_CLAUDE_PATH"),

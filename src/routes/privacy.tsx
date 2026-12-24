@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isSignedIn } from "@/server/lib/publicSession";
+import { getPublicOrigin } from "@/server/mcp/public-origin";
 import { LEGAL_CONTACT_EMAIL, legalPageResponse } from "@/shared/legalPage";
 
 const body = `
@@ -75,7 +76,14 @@ export const Route = createFileRoute("/privacy")({
   server: {
     handlers: {
       GET: async ({ request }) =>
-        legalPageResponse("Privacy Policy", body, await isSignedIn(request)),
+        legalPageResponse({
+          title: "Privacy Policy",
+          description:
+            "What SEO Pilot collects, why, who receives it, how Google data is used, and how to see, correct or delete your data.",
+          canonical: `${getPublicOrigin(request)}/privacy`,
+          body,
+          signedIn: await isSignedIn(request),
+        }),
     },
   },
 });

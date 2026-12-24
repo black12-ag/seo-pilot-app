@@ -43,6 +43,10 @@ describe("public welcome document", () => {
     expect($("meta[name=description]").attr("content")).toContain(
       "Search Console",
     );
+    expect(
+      $("meta[name=description]").attr("content")?.length,
+    ).toBeLessThanOrEqual(160);
+    expect($("h1, h2").first().is("h1")).toBe(true);
     expect($("meta[name=viewport]").attr("content")).toContain(
       "width=device-width",
     );

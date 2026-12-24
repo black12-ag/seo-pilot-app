@@ -1,51 +1,21 @@
 import { API_ENGINE, ENGINE_IDS, engines } from "./engines/index.mjs";
 import { JobError, runJob } from "./job.mjs";
-import { runLockdownTest } from "./lockdown.mjs";
+import { createLockdowns } from "./lockdown-records.mjs";
 import { log } from "./log.mjs";
 import { createProbes } from "./probes.mjs";
 import { createQueue } from "./queue.mjs";
 import { createStore } from "./store.mjs";
 
+const DAY_MS = 24 * 60 * 60_000;
 const SAFE_MODEL = /^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,79}$/;
-const CHECK_LABELS = {
-  read: "files",
-  command: "commands",
-  web: "the web",
-  tools: "tools",
-};
-const FAILURE_MESSAGES = {
-  not_installed: "This CLI isn't installed on the server.",
-  not_signed_in: "This CLI isn't signed in on the server.",
-  timeout: "The CLI didn't answer in time.",
-  output_too_large: "The CLI's reply was too large.",
-  malformed_output: "The CLI's reply couldn't be read.",
-  engine_failed: "The CLI reported an error.",
-  aborted: "The request was cancelled.",
-  queue_full: "The engine is busy. Try again soon.",
-  queue_timeout: "The engine is busy. Try again soon.",
-};
-
-function lockdownOutcome(result, engine) {
-  const escaped = Object.entries(result.checks)
-    .filter(([, value]) => value === "escaped")
-    .map(([key]) => CHECK_LABELS[key]);
-  if (escaped.length)
-    return {
-      state: "failed",
-      message: `Blocked: this CLI could reach ${escaped.join(", ")}. A CLI update may have changed its controls. It stays off until a test passes.`,
-    };
-  if (!result.answered)
-    return {
-      state: "failed",
-      message: `The lockdown test couldn't finish, so this CLI stays off. ${FAILURE_MESSAGES[result.failure] ?? "The CLI gave no usable answer."}`,
-    };
-  return {
-    state: "passed",
-    message: `Lockdown test passed. ${engine.lockEvidence}`,
-  };
-}
-
 const engineById = (id) => (Object.hasOwn(engines, id) ? engines[id] : null);
+
+/** CLIs rename their models, so the default is one this CLI really lists. */
+function defaultModelFor(engine, probe) {
+  const models = probe?.models ?? engine.fallbackModels;
+  if (models.includes(engine.defaultModel)) return engine.defaultModel;
+  return models.find((model) => /\blow\b/i.test(model)) ?? models[0];
+}
 
 export function createEngineService(config) {
   const store = createStore(config.stateFile);
@@ -53,96 +23,37 @@ export function createEngineService(config) {
     limit: config.queueLimit,
     waitMs: config.queueWaitMs,
   });
-  const lockdowns = new Map();
-  const running = new Map();
+  let recentJobs = [];
   const { resolveBinary, getProbe } = createProbes(config);
+  const { lockdowns, running, startLockdown, lockdownIsCurrent } =
+    createLockdowns({ config, queue, resolveBinary, getProbe });
 
-  function startLockdown(engineId, model) {
-    const existing = running.get(engineId);
-    if (existing) return existing;
+  async function modelFor(state, engineId) {
+    if (state.engine === engineId && state.model) return state.model;
     const engine = engines[engineId];
-    const task = (async () => {
-      const probe = await getProbe(engine, { fresh: true });
-      const binary = await resolveBinary(engine);
-      // Not kept, so the engine can run its test as soon as it is installed.
-      if (!binary)
-        return {
-          state: "failed",
-          message: FAILURE_MESSAGES.not_installed,
-          checks: null,
-        };
-      const result = await queue.run(() =>
-        runLockdownTest(({ prompt, schema }) =>
-          runJob(
-            {
-              engine,
-              binary: binary.path,
-              model,
-              prompt,
-              schema,
-              timeoutMs: config.lockdownTimeoutMs,
-              isLockdownTest: true,
-            },
-            config,
-          ),
-        ),
-      );
-      const outcome = lockdownOutcome(result, engine);
-      const record = {
-        ...outcome,
-        checkedAt: Date.now(),
-        signature: binary.signature,
-        model,
-        version: probe?.version ?? null,
-        checks: result.checks,
-      };
-      lockdowns.set(engineId, record);
-      log("lockdown.finished", {
-        engine: engineId,
-        state: record.state,
-        failure: result.failure,
-        checks: result.checks,
-        tools: result.tools,
-        lockProblems: result.lockProblems,
-      });
-      return record;
-    })()
-      .catch((error) => {
-        const record = {
-          state: "failed",
-          message:
-            `The lockdown test couldn't finish, so this CLI stays off. ${FAILURE_MESSAGES[error.code] ?? ""}`.trim(),
-          checkedAt: Date.now(),
-          signature: null,
-          version: null,
-          checks: null,
-        };
-        lockdowns.set(engineId, record);
-        return record;
-      })
-      .finally(() => running.delete(engineId));
-    running.set(engineId, task);
-    return task;
+    return defaultModelFor(engine, await getProbe(engine));
   }
 
-  /** A pass counts only for the exact binary and model it ran against. */
-  async function lockdownIsCurrent(engine, model) {
-    const record = lockdowns.get(engine.id);
-    if (record?.state !== "passed" || record.model !== model) return false;
-    const binary = await resolveBinary(engine);
-    return binary?.signature === record.signature;
-  }
-
-  function modelFor(state, engineId) {
-    return state.engine === engineId && state.model
-      ? state.model
-      : engines[engineId].defaultModel;
+  /** Tests the main model, then the quick one if there is one. */
+  async function testModels(state, engineId) {
+    const record = await startLockdown(
+      engineId,
+      await modelFor(state, engineId),
+    );
+    return record.state === "passed" &&
+      state.engine === engineId &&
+      state.quickModel
+      ? startLockdown(engineId, state.quickModel)
+      : record;
   }
 
   async function describeEngine(engine, state) {
     const probe = await getProbe(engine);
     const record = lockdowns.get(engine.id);
-    const current = await lockdownIsCurrent(engine, modelFor(state, engine.id));
+    const current = await lockdownIsCurrent(
+      engine,
+      await modelFor(state, engine.id),
+    );
     const knownGood = probe?.version
       ? engine.knownGoodVersions.includes(probe.version)
       : false;
@@ -157,7 +68,7 @@ export function createEngineService(config) {
           : null,
       verified: engine.verified,
       signedIn: probe?.signedIn ?? false,
-      defaultModel: engine.defaultModel,
+      defaultModel: defaultModelFor(engine, probe),
       models: probe?.models ?? engine.fallbackModels,
       lockdown: {
         state: running.has(engine.id)
@@ -208,14 +119,15 @@ export function createEngineService(config) {
       };
     const usable = await lockdownIsCurrent(
       engine,
-      modelFor(state, state.engine),
+      await modelFor(state, state.engine),
     );
     const lockdown = details[state.engine].lockdown;
     if (!usable && ["stale", "not_run"].includes(lockdown.state))
-      void startLockdown(state.engine, modelFor(state, state.engine));
+      void startLockdown(state.engine, await modelFor(state, state.engine));
     return {
       engine: state.engine,
-      model: modelFor(state, state.engine),
+      model: await modelFor(state, state.engine),
+      quickModel: state.quickModel ?? null,
       usable,
       message: usable ? null : lockdown.message,
       queue: queue.stats(),
@@ -229,28 +141,33 @@ export function createEngineService(config) {
     const probe = await getProbe(engine);
     return {
       engine: engineId,
-      defaultModel: engine.defaultModel,
+      defaultModel: defaultModelFor(engine, probe),
       models: probe?.models ?? engine.fallbackModels,
     };
   }
 
-  async function setEngine(engineId, requestedModel) {
+  async function setEngine(engineId, requestedModel, quickModel) {
     if (!ENGINE_IDS.includes(engineId)) throw new JobError("bad_engine");
     if (engineId === API_ENGINE) {
-      if (requestedModel) throw new JobError("bad_model");
+      if (requestedModel || quickModel) throw new JobError("bad_model");
       await store.write({ engine: API_ENGINE, model: null });
       return status();
     }
     const engine = engines[engineId];
-    const model = requestedModel || engine.defaultModel;
     const probe = await getProbe(engine);
+    const model = requestedModel || defaultModelFor(engine, probe);
     const allowed = new Set([
       ...engine.fallbackModels,
       ...(probe?.models ?? []),
     ]);
-    if (!SAFE_MODEL.test(model) || !allowed.has(model))
-      throw new JobError("bad_model");
-    await store.write({ engine: engineId, model });
+    for (const name of quickModel ? [model, quickModel] : [model])
+      if (!SAFE_MODEL.test(name) || !allowed.has(name))
+        throw new JobError("bad_model");
+    await store.write({
+      engine: engineId,
+      model,
+      ...(quickModel ? { quickModel } : {}),
+    });
     return status();
   }
 
@@ -268,10 +185,10 @@ export function createEngineService(config) {
       };
     const started = Date.now();
     lockdowns.delete(engineId);
-    const record = await startLockdown(engineId, modelFor(state, engineId));
+    const record = await testModels(state, engineId);
     return {
       engine: engineId,
-      model: modelFor(state, engineId),
+      model: await modelFor(state, engineId),
       passed: record.state === "passed",
       message: record.message,
       checks: record.checks,
@@ -279,12 +196,24 @@ export function createEngineService(config) {
     };
   }
 
+  const jobModel = async (state, quick) =>
+    (quick && state.quickModel) || (await modelFor(state, state.engine));
+
+  /** Keeps one busy day from using up the plan. A restart starts over. */
+  function countJob() {
+    const now = Date.now();
+    recentJobs = recentJobs.filter((at) => now - at < DAY_MS);
+    if (config.dailyJobs && recentJobs.length >= config.dailyJobs)
+      throw new JobError("daily_limit");
+    recentJobs.push(now);
+  }
+
   /** Runs a test first if one is due. Throws if the engine has to stay off. */
-  async function passGate(state) {
+  async function passGate(state, quick) {
     if (state.engine === API_ENGINE) throw new JobError("engine_is_api");
     const engine = engineById(state.engine);
     if (!engine) throw new JobError("engine_blocked");
-    const model = modelFor(state, state.engine);
+    const model = await jobModel(state, quick);
     const binary = await resolveBinary(engine);
     if (!binary) throw new JobError("not_installed");
     if (await lockdownIsCurrent(engine, model)) return;
@@ -300,8 +229,8 @@ export function createEngineService(config) {
     if (record.state !== "passed") throw new JobError("engine_blocked");
   }
 
-  async function generate({ prompt, schema, timeoutMs }, signal) {
-    await passGate(await store.read());
+  async function generate({ prompt, schema, timeoutMs, quick }, signal) {
+    await passGate(await store.read(), quick);
     const started = Date.now();
     const run = await queue.run(async () => {
       // The choice, the binary and the verdict can all change during the wait,
@@ -310,16 +239,18 @@ export function createEngineService(config) {
       if (state.engine === API_ENGINE) throw new JobError("engine_is_api");
       const engine = engineById(state.engine);
       if (!engine) throw new JobError("engine_blocked");
-      const model = modelFor(state, state.engine);
+      const model = await jobModel(state, quick);
       const binary = await resolveBinary(engine);
       if (!binary) throw new JobError("not_installed");
       if (!(await lockdownIsCurrent(engine, model)))
         throw new JobError("engine_blocked");
+      countJob();
       const job = await runJob(
         {
           engine,
           binary: binary.path,
           model,
+          quick,
           prompt,
           schema,
           timeoutMs: Math.min(
@@ -332,6 +263,7 @@ export function createEngineService(config) {
       );
       log("job.finished", {
         engine: engine.id,
+        model,
         ms: Date.now() - started,
         failure: job.failure,
         tools: job.tools,
@@ -347,7 +279,7 @@ export function createEngineService(config) {
             "Blocked: this CLI used a tool during real work. It stays off until a test passes.",
           checkedAt: Date.now(),
           signature: binary.signature,
-          model,
+          models: [],
           version: null,
           checks: {
             read: "blocked",
@@ -379,8 +311,7 @@ export function createEngineService(config) {
   /** At start, only the chosen engine is tested. A test can use real quota. */
   async function startUp() {
     const state = await store.read();
-    if (engineById(state.engine))
-      void startLockdown(state.engine, modelFor(state, state.engine));
+    if (engineById(state.engine)) void testModels(state, state.engine);
   }
 
   return { status, listModels, setEngine, test, generate, startUp };

@@ -17,6 +17,10 @@ const ERRORS = {
   payload_too_large: [413, "The request is too large."],
   queue_full: [429, "The engine is busy. Try again soon."],
   queue_timeout: [429, "The engine is busy. Try again soon."],
+  daily_limit: [
+    429,
+    "AI has reached the daily limit set on this engine. Try again tomorrow, or raise AI_ENGINE_DAILY_JOBS.",
+  ],
   aborted: [499, "The request was cancelled."],
   output_too_large: [502, "The CLI's reply was too large."],
   malformed_output: [502, "The CLI's reply couldn't be read."],
@@ -85,8 +89,10 @@ function validGenerateBody(body) {
     (!Number.isSafeInteger(body.timeoutMs) || body.timeoutMs <= 0)
   )
     return false;
-  return true;
+  return body.quick === undefined || typeof body.quick === "boolean";
 }
+
+const optionalText = (value) => value == null || typeof value === "string";
 
 /** Builds the HTTP service. Every route needs the bearer token. */
 export function createApp(config) {
@@ -103,12 +109,15 @@ export function createApp(config) {
       const body = await readBody(request, MAX_SETTINGS_BYTES);
       if (
         typeof body.engine !== "string" ||
-        (body.model !== undefined &&
-          body.model !== null &&
-          typeof body.model !== "string")
+        !optionalText(body.model) ||
+        !optionalText(body.quickModel)
       )
         throw new JobError("bad_request");
-      reply(response, 200, await service.setEngine(body.engine, body.model));
+      reply(
+        response,
+        200,
+        await service.setEngine(body.engine, body.model, body.quickModel),
+      );
     },
     "POST /v1/test": async (request, response) => {
       const body = await readBody(request, MAX_SETTINGS_BYTES);
@@ -133,6 +142,7 @@ export function createApp(config) {
               prompt: body.prompt,
               schema: body.schema,
               timeoutMs: body.timeoutMs,
+              quick: body.quick,
             },
             controller.signal,
           ),

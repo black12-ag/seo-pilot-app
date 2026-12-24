@@ -35,7 +35,17 @@ function failureFor(run, parsed) {
  * tools the CLI reports using are allowed.
  */
 export async function runJob(
-  { engine, binary, model, prompt, schema, timeoutMs, signal, isLockdownTest },
+  {
+    engine,
+    binary,
+    model,
+    quick,
+    prompt,
+    schema,
+    timeoutMs,
+    signal,
+    isLockdownTest,
+  },
   config,
 ) {
   const base = await mkdtemp(
@@ -48,6 +58,7 @@ export async function runJob(
     await mkdir(privateDir, { mode: 0o700 });
     const args = await engine.prepare({
       model,
+      quick: Boolean(quick),
       schema,
       workDir,
       privateDir,

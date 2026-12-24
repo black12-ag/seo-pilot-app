@@ -183,6 +183,7 @@ export async function callContentDraftModel(
     access,
     await getOptionalEnvValue("OPENROUTER_MODEL"),
     "low",
+    "careful",
   );
   let modelId = model.modelId;
   let costUsd: number | null = null;

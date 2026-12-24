@@ -54,7 +54,7 @@ export async function resolveOwnAiEngine(): Promise<OwnEngine> {
   const access = route.access;
   const label =
     "subscription" in access
-      ? `${access.subscription.engine} · ${access.subscription.model}`
+      ? `${access.subscription.engine} · ${access.subscription.quickModel ?? access.subscription.model}`
       : `OpenRouter · ${getEnvValueSync(env, "OPENROUTER_MODEL") ?? DEFAULT_CHAT_AGENT_MODEL}`;
   return { available: true, access, label };
 }

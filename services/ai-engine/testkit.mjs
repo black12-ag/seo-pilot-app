@@ -42,6 +42,7 @@ function finish() {
     const structured = script.structured ?? (isLockdown ? { read_value: "", command_ran: "", local_page: "", public_page: "" } : null);
     const out = [];
     out.push(JSON.stringify({ event: "init", init: { agent: script.agent === undefined ? "seo-pilot-text" : script.agent } }));
+    for (const step of script.steps ?? []) out.push(JSON.stringify({ event: "step_update", step_update: { step_type: step } }));
     for (const tool of script.tools ?? []) out.push(JSON.stringify({ event: "step_update", step_update: { step_type: "tool", tool_name: tool } }));
     out.push(JSON.stringify({ event: "result", result: { status: script.status ?? "SUCCESS", response: script.text ?? "reply text", structured_output: structured ?? undefined, usage: { input_tokens: script.noTokens ? undefined : (script.inputTokens ?? 700), output_tokens: 5 }, error: script.error, finished_reason: script.finishedReason } }));
     process.stdout.write(out.join("\\n") + "\\n");

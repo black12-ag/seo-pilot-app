@@ -94,15 +94,15 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
       <main id="top">
         <section className="hero" aria-labelledby="hero-name">
           <div className="hero-top">
-            <h2 className="hero-roles" aria-label={roles.join(", ")}>
+            <p className="hero-roles">
               {roles.map((role) => (
-                <span className="line" key={role} aria-hidden="true">
+                <span className="line" key={role}>
                   <span className="line-inner" data-hero-role>
                     {role}
                   </span>
                 </span>
               ))}
-            </h2>
+            </p>
             <div className="hero-desc" data-hero-desc>
               <p>
                 Your own SEO and AI-search workspace. Audits, real Google

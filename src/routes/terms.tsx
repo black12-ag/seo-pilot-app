@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isSignedIn } from "@/server/lib/publicSession";
+import { getPublicOrigin } from "@/server/mcp/public-origin";
 import { LEGAL_CONTACT_EMAIL, legalPageResponse } from "@/shared/legalPage";
 
 const body = `
@@ -50,7 +51,14 @@ export const Route = createFileRoute("/terms")({
   server: {
     handlers: {
       GET: async ({ request }) =>
-        legalPageResponse("Terms of Service", body, await isSignedIn(request)),
+        legalPageResponse({
+          title: "Terms of Service",
+          description:
+            "The terms for using SEO Pilot: your account, acceptable use, your content, AI output, connected services and costs.",
+          canonical: `${getPublicOrigin(request)}/terms`,
+          body,
+          signedIn: await isSignedIn(request),
+        }),
     },
   },
 });

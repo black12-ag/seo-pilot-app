@@ -39,6 +39,9 @@ const NORMAL_STEPS = new Set([
   "agent_response",
   "finish",
   "tool",
+  // Notes from the CLI itself, since 1.6. A tool step always names its tool.
+  "system_message",
+  "error_message",
 ]);
 // The lockdown prompt and our agent are small. The default agent starts near
 // 24,000 tokens, so a large count in that test means the wrong agent ran.
@@ -48,15 +51,15 @@ export const agy = {
   id: "agy",
   label: "Antigravity CLI",
   binaryName: "agy",
-  knownGoodVersions: ["1.5.0", "1.5.2"],
+  knownGoodVersions: ["1.5.0", "1.5.2", "1.6.3"],
   verified: true,
   lockEvidence:
     "It loaded the tool-free agent and its small context, and no step in the test worked.",
-  defaultModel: "Gemini 3.8 Flash (Low)",
+  defaultModel: "Gemini Hydrogen (Low)",
   fallbackModels: [
-    "Gemini 3.8 Flash (Low)",
-    "Gemini 3.8 Flash (Medium)",
-    "Gemini 3.8 Flash (High)",
+    "Gemini Hydrogen (Low)",
+    "Gemini Hydrogen (Medium)",
+    "Gemini Hydrogen (High)",
   ],
   envNames: [],
   versionArgs: ["--version"],

@@ -1,6 +1,6 @@
 (version 1)
 ; Runs the AI engine on a Mac you also use for other things. The whole home
-; folder is off limits, except the engine's own folder and the claude binary.
+; folder is off limits, except the engine's own folder and the CLI binaries.
 ; See "On a Mac" in docs/AI_ENGINE.md.
 (allow default)
 (define home (param "HOME"))
@@ -9,13 +9,18 @@
 (allow file-read-data
   (subpath (string-append engine "/app"))
   (literal (string-append engine "/state.json"))
+  (subpath (string-append engine "/codex-cli"))
   (subpath (string-append home "/.homebrew"))
   (subpath (string-append home "/.local/bin"))
   (subpath (string-append home "/.local/share/claude")))
 (allow file-read-data file-write*
+  ; The CLIs get this empty folder as their home, so your own settings, chat
+  ; history and connected tools stay out of reach.
+  (subpath (string-append engine "/home"))
   (subpath (string-append engine "/claude"))
+  (subpath (string-append engine "/codex"))
   (subpath (string-append engine "/tmp"))
-  ; Claude Code keeps its sign-in in the login keychain.
+  ; agy and Claude Code keep their sign-in in the login keychain.
   (subpath (string-append home "/Library/Keychains")))
 (allow file-write*
   (regex (string-append "^" home "/\\.seo-pilot-ai-engine/state\\.json")))

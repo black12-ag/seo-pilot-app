@@ -109,17 +109,22 @@ AI_ENGINE_TOKEN=the-same-token
 
 The token is what protects that address, so keep it long and private. When the computer is off or asleep, the AI pages say so and still show saved results. New answers wait until it's back.
 
-On a Mac, `services/ai-engine/macos.sb` blocks the engine and everything it starts from reading or changing your home folder, apart from its own folder, the Homebrew folder and the `claude` binary. It expects the files in `~/.seo-pilot-ai-engine/app` and a separate sign-in:
+On a Mac, `services/ai-engine/macos.sb` blocks the engine and everything it starts from reading or changing your home folder, apart from its own folder, the Homebrew folder, the CLI binaries and the login keychain, where `agy` and `claude` keep their sign-ins. It expects the files in `~/.seo-pilot-ai-engine/app`, and gives the CLIs an empty home folder and their own sign-ins:
 
 ```sh
-mkdir -p ~/.seo-pilot-ai-engine/{claude,tmp}
+mkdir -p ~/.seo-pilot-ai-engine/{claude,codex,tmp,home/Library}
+ln -s ~/Library/Keychains ~/.seo-pilot-ai-engine/home/Library/Keychains
 cp -R services/ai-engine ~/.seo-pilot-ai-engine/app
-export CLAUDE_CONFIG_DIR=~/.seo-pilot-ai-engine/claude
-claude auth login
+export CLAUDE_CONFIG_DIR=~/.seo-pilot-ai-engine/claude CODEX_HOME=~/.seo-pilot-ai-engine/codex
+claude auth login # for Claude
+codex login       # for ChatGPT
 cd ~/.seo-pilot-ai-engine/tmp
-TMPDIR=$PWD AI_ENGINE_TOKEN=the-same-token \
+export AI_ENGINE_STATE_FILE=~/.seo-pilot-ai-engine/state.json
+HOME=~/.seo-pilot-ai-engine/home TMPDIR=$PWD AI_ENGINE_TOKEN=the-same-token \
   sandbox-exec -D HOME="$HOME" -f ../app/macos.sb node ../app/server.mjs
 ```
+
+Sign in only to the tools you want to use. `agy` uses the sign-in you already have. For `codex`, install the known-good version in `~/.seo-pilot-ai-engine/codex-cli` and point `AI_ENGINE_CODEX_PATH` at it.
 
 Apple marks `sandbox-exec` as deprecated, so check it still works after a macOS update.
 
@@ -134,10 +139,17 @@ Apple marks `sandbox-exec` as deprecated, so check it still works after a macOS 
 | `AI_ENGINE_AGY_PATH`, `AI_ENGINE_CLAUDE_PATH`, `AI_ENGINE_CODEX_PATH` | found on `PATH`                     | Absolute path to each tool             |
 | `AI_ENGINE_JOB_TIMEOUT_MS`                                            | `180000`                            | Longest one job can run                |
 | `AI_ENGINE_LOCKDOWN_TIMEOUT_MS`                                       | `120000`                            | Longest one lockdown test can run      |
+| `AI_ENGINE_DAILY_JOBS`                                                | no limit                            | Most jobs in 24 hours                  |
 | `AI_ENGINE_QUEUE_LIMIT`                                               | `8`                                 | Jobs allowed to wait                   |
 | `AI_ENGINE_QUEUE_WAIT_MS`                                             | `120000`                            | Longest a job can wait                 |
 | `AI_ENGINE_MAX_INPUT_BYTES`                                           | `2097152`                           | Largest request                        |
 | `AI_ENGINE_MAX_OUTPUT_BYTES`                                          | `4194304`                           | Largest reply before the job is ended  |
+
+### Use less of your plan
+
+In **Settings → AI engine** you can choose two models. The main one writes plans and drafts: website research, content drafts and SAM. The other does checks and tracked questions, and a smaller model there uses less of your plan. With `codex`, those jobs also run at low reasoning effort. Each model has to pass its own lockdown test, and a failure turns the engine off for both.
+
+`AI_ENGINE_DAILY_JOBS` stops AI after that many jobs in 24 hours. It counts jobs, not tokens, leaves out lockdown tests, and starts over when the service restarts.
 
 ## Security
 
@@ -164,11 +176,11 @@ Versions outside the known-good list show a warning, and the test still decides 
 
 **Each tool**
 
-| Tool                   | Known good   | How it's locked                                                                                                                                                                                                                                                                                                           |
-| ---------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agy`                  | 1.5.0, 1.5.2 | A custom agent with only the `finish` tool, plus deny rules for files, commands, URLs and MCP. The deny rules alone are not enough: they don't stop `search_web` or subagent creation, and `--sandbox` and `--mode plan` don't block tools either. The agent also cuts the context from about 24,000 tokens to about 700. |
-| `claude`               | 2.1.318      | `--tools ""`, `--restricted`, `--safe-mode`, `--strict-mcp-config`, no session files, no settings files and no hooks. Every run also checks the tool list it reports at startup. `--bare` isn't used, because it doesn't read a subscription login.                                                                       |
-| `codex` (not verified) | 0.162.1      | `codex exec` with the shell, web search, MCP, plugins and other tool features turned off, and no saved session. Passed one real lockdown test, but it doesn't report which tools it was offered, so the result also relies on it trying the steps. Treat it as not verified.                                              |
+| Tool                   | Known good          | How it's locked                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agy`                  | 1.5.0, 1.5.2, 1.6.3 | A custom agent with only the `finish` tool, plus deny rules for files, commands, URLs and MCP. The deny rules alone are not enough: they don't stop `search_web` or subagent creation, and `--sandbox` and `--mode plan` don't block tools either. The agent also cuts the context from about 24,000 tokens to about 700.                |
+| `claude`               | 2.1.318             | `--tools ""`, `--restricted`, `--safe-mode`, `--strict-mcp-config`, no session files, no settings files and no hooks. Every run also checks the tool list it reports at startup. `--bare` isn't used, because it doesn't read a subscription login.                                                                                      |
+| `codex` (not verified) | 0.162.1             | `codex exec` with the shell, web search, MCP, plugins and other tool features turned off, and no saved session. Passes the real lockdown test, but it still offers the model a few helper tools and doesn't report blocked attempts, so the result also relies on it trying the steps. Version 0.180.0 failed. Treat it as not verified. |
 
 `agy` needs one small file in its otherwise empty working folder: the agent definition. The `codex` sandbox is `read-only`, which still allows reads, so the protection there is the disabled tools, not the sandbox.
 
@@ -191,7 +203,7 @@ With no DataForSEO key, the AI visibility pages run on this engine instead. It a
 
 The answers come from what the model knows. There is no live web search, so links can be out of date or wrong, and many answers have none. The app says so next to each answer. Answers are stored as text and checked for names and links. They are never followed as instructions or shown as HTML.
 
-Each answer records the engine and model that gave it, such as `agy · Gemini 3.8 Flash (Low)`. Trends compare an answer only with earlier answers from the same model, so switching models starts a new comparison rather than mixing results. DataForSEO answers stay under their own engines.
+Each answer records the engine and model that gave it, such as `agy · Gemini Hydrogen (Low)`. Trends compare an answer only with earlier answers from the same model, so switching models starts a new comparison rather than mixing results. DataForSEO answers stay under their own engines.
 
 These answers use no DataForSEO data and cost no credits. A hosted service, or an install behind an Every App gateway, doesn't offer this engine.
 

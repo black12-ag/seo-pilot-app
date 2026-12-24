@@ -108,7 +108,7 @@ export const codex = {
       return [];
     }
   },
-  async prepare({ model, schema, privateDir, workDir }) {
+  async prepare({ model, quick, schema, privateDir, workDir }) {
     const args = [
       "exec",
       "--json",
@@ -141,6 +141,7 @@ export const codex = {
       "--config",
       "include_environment_context=false",
     ];
+    if (quick) args.push("--config", 'model_reasoning_effort="low"');
     for (const feature of DISABLED_FEATURES) args.push("--disable", feature);
     if (schema) {
       const file = join(privateDir, "output-schema.json");
