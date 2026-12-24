@@ -72,7 +72,9 @@ describe("public skill pages", () => {
       const $ = load(await page.text());
       const description = $("meta[name=description]").attr("content") ?? "";
       expect(description.length, name).toBeGreaterThan(50);
-      expect(description.length, name).toBeLessThanOrEqual(160);
+      expect(description.length, name).toBeLessThanOrEqual(155);
+      expect($("title").text(), name).toContain("skill");
+      expect($("title").text().length, name).toBeLessThanOrEqual(60);
       expect(description, name).not.toContain("Use when");
       expect(
         JSON.parse($("script[type='application/ld+json']").text()),
@@ -92,6 +94,9 @@ describe("public skill pages", () => {
     expect($("h1")).toHaveLength(1);
     expect($("h1").text()).toBe("GSC Quick Wins");
     expect($(".skill-body").text().length).toBeGreaterThan(200);
+    expect($(".use-it a[href='/docs/mcp']").text()).toBe(
+      "connect SEO Pilot's MCP server",
+    );
 
     const md = await getSkill(
       "https://seo.example.com/docs/skills/gsc-quick-wins?format=md",

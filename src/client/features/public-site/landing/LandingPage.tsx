@@ -11,6 +11,7 @@ import {
   stats,
 } from "./landingContent";
 import { Eyebrow, FeatureVisual, Liquid } from "./LandingParts";
+import { AgentsSection, FaqSection } from "./AnswerSections";
 import { ConnectSection } from "./ConnectSection";
 import { FooterBar } from "./FooterBar";
 
@@ -105,9 +106,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
             </p>
             <div className="hero-desc" data-hero-desc>
               <p>
-                Your own SEO and AI-search workspace. Audits, real Google
-                rankings, keyword ideas, backlinks and AI visibility, on your
-                server, free.
+                The free, open-source SEO tool you host yourself. Audits, real
+                Google rankings, keyword ideas, backlinks and AI visibility, on
+                your server.
               </p>
               <a className="text-link" href="#install">
                 Install in one command <span aria-hidden="true">↗</span>
@@ -154,9 +155,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
 
         <section id="idea" className="section idea">
           <div className="idea-left">
-            <Eyebrow>The Idea</Eyebrow>
-            <h2 className="heading heading-lg" data-lines>
-              Your search data belongs to you.
+            <Eyebrow>Your search data belongs to you</Eyebrow>
+            <h2 className="heading heading-wide" data-lines>
+              A free, open-source SEO tool you host yourself
             </h2>
             <p className="lead" data-reveal>
               SEO tools charge every month to show you numbers about your own
@@ -183,9 +184,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         <section id="features" className="section">
           <div className="section-head">
             <div>
-              <Eyebrow>What It Does</Eyebrow>
-              <h2 className="heading heading-lg narrow" data-lines>
-                The work you check every week.
+              <Eyebrow>The work you check every week</Eyebrow>
+              <h2 className="heading heading-wide" data-lines>
+                Site audit, rank tracking, AI visibility and backlinks
               </h2>
             </div>
             <p className="head-note">04 / Free features</p>
@@ -206,7 +207,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                   </Liquid>
                   <div className="feature-row">
                     <div>
-                      <h3>{item.name}</h3>
+                      <h3>
+                        <a href={item.href}>{item.name}</a>
+                      </h3>
                       <p>{item.blurb}</p>
                     </div>
                     <p className="feature-meta">
@@ -226,9 +229,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         <section id="free" className="section">
           <div className="section-head">
             <div>
-              <Eyebrow>By The Numbers</Eyebrow>
-              <h2 className="heading" data-lines>
-                Free, measured.
+              <Eyebrow>Free, measured</Eyebrow>
+              <h2 className="heading heading-wide" data-lines>
+                What is free, and what is optional
               </h2>
             </div>
           </div>
@@ -242,21 +245,33 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           </dl>
           <div className="optional" data-reveal>
             <p>
+              <b>Works with no paid data key:</b> audits, Search Console
+              rankings and keyword ideas, Common Crawl backlinks and AI
+              visibility on your own AI login.
+            </p>
+            <p>
               <b>Optional, pay-as-you-go:</b> search volume, competitor keywords
               and traffic, live rank checks for other sites and local map
               rankings come from a DataForSEO key, only if you want them.
             </p>
+            <a className="text-link" href="/pricing">
+              See what is free and what is optional{" "}
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </section>
 
         <section id="install" className="section">
           <div className="section-head">
             <div>
-              <Eyebrow>Install</Eyebrow>
-              <h2 className="heading" data-lines>
-                Pick how you run it.
+              <Eyebrow>Pick how you run it</Eyebrow>
+              <h2 className="heading heading-wide" data-lines>
+                Install with Docker in one command
               </h2>
             </div>
+            <a className="text-link" href="/docs/self-hosting">
+              Read the install guide <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div className="install" data-install>
             <ul className="install-list">
@@ -305,7 +320,11 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           </div>
         </section>
 
+        <AgentsSection />
+
         <ConnectSection />
+
+        <FaqSection />
 
         <footer id="contact" className="contact">
           <Eyebrow>Run It Yourself</Eyebrow>

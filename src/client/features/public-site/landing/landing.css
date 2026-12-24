@@ -879,6 +879,18 @@ body.public-landing {
   max-width: 14ch;
 }
 
+/* Plain-word headings run longer than the slogans they replaced. */
+.heading-wide {
+  max-width: 26ch;
+}
+
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 1rem;
+}
+
 .heading-xl {
   max-width: 18ch;
   font-size: 5rem;
@@ -1256,6 +1268,10 @@ body.public-landing {
   color: var(--foreground);
 }
 
+.optional p + p {
+  margin-top: 1rem;
+}
+
 @media (min-width: 640px) {
   .stats {
     grid-template-columns: repeat(2, 1fr);
@@ -1506,6 +1522,12 @@ body.public-landing {
   font-size: 0.8125rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.25rem 1.5rem;
 }
 
 .footer-links a {

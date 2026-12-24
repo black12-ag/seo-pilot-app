@@ -15,6 +15,8 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthErrorRouteImport } from './routes/auth-error'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as OpenSourceSeoToolRouteImport } from './routes/open-source-seo-tool'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -36,10 +38,14 @@ import { Route as AuthenticatedOauthConsentRouteImport } from './routes/_authent
 import { Route as AuthenticatedSubscribeRouteImport } from './routes/_authenticated.subscribe'
 import { Route as AuthenticatedYcRouteImport } from './routes/_authenticated.yc'
 import { Route as AcceptInvitationIdRouteImport } from './routes/accept-invitation.$id'
+import { Route as AlternativesToolRouteImport } from './routes/alternatives/$tool'
 import { Route as ApiFirebaseConfigRouteImport } from './routes/api/firebase-config'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPrivacyRegionRouteImport } from './routes/api/privacy-region'
 import { Route as ApiSignUpStatusRouteImport } from './routes/api/sign-up-status'
+import { Route as DocsMcpRouteImport } from './routes/docs/mcp'
+import { Route as DocsSelfHostingRouteImport } from './routes/docs/self-hosting'
+import { Route as FeaturesFeatureRouteImport } from './routes/features/$feature'
 import { Route as HelpAuthenticationRouteImport } from './routes/help.authentication'
 import { Route as RReportIdRouteImport } from './routes/r/$reportId'
 import { Route as AppBillingFixPaymentRouteImport } from './routes/_app/billing_.fix-payment'
@@ -130,6 +136,16 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   id: '/llms.txt',
   path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpenSourceSeoToolRoute = OpenSourceSeoToolRouteImport.update({
+  id: '/open-source-seo-tool',
+  path: '/open-source-seo-tool',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -240,6 +256,11 @@ const AcceptInvitationIdRoute = AcceptInvitationIdRouteImport.update({
   path: '/accept-invitation/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlternativesToolRoute = AlternativesToolRouteImport.update({
+  id: '/alternatives/$tool',
+  path: '/alternatives/$tool',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFirebaseConfigRoute = ApiFirebaseConfigRouteImport.update({
   id: '/api/firebase-config',
   path: '/api/firebase-config',
@@ -258,6 +279,21 @@ const ApiPrivacyRegionRoute = ApiPrivacyRegionRouteImport.update({
 const ApiSignUpStatusRoute = ApiSignUpStatusRouteImport.update({
   id: '/api/sign-up-status',
   path: '/api/sign-up-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsMcpRoute = DocsMcpRouteImport.update({
+  id: '/docs/mcp',
+  path: '/docs/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsSelfHostingRoute = DocsSelfHostingRouteImport.update({
+  id: '/docs/self-hosting',
+  path: '/docs/self-hosting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesFeatureRoute = FeaturesFeatureRouteImport.update({
+  id: '/features/$feature',
+  path: '/features/$feature',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpAuthenticationRoute = HelpAuthenticationRouteImport.update({
@@ -614,6 +650,8 @@ export interface FileRoutesByFullPath {
   '/auth-error': typeof AuthErrorRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/open-source-seo-tool': typeof OpenSourceSeoToolRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -634,10 +672,14 @@ export interface FileRoutesByFullPath {
   '/subscribe': typeof AuthenticatedSubscribeRoute
   '/yc': typeof AuthenticatedYcRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/alternatives/$tool': typeof AlternativesToolRoute
   '/api/firebase-config': typeof ApiFirebaseConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/privacy-region': typeof ApiPrivacyRegionRoute
   '/api/sign-up-status': typeof ApiSignUpStatusRoute
+  '/docs/mcp': typeof DocsMcpRoute
+  '/docs/self-hosting': typeof DocsSelfHostingRoute
+  '/features/$feature': typeof FeaturesFeatureRoute
   '/help/authentication': typeof HelpAuthenticationRoute
   '/r/$reportId': typeof RReportIdRoute
   '/p/$projectId': typeof AppPProjectIdRouteRouteWithChildren
@@ -708,6 +750,8 @@ export interface FileRoutesByTo {
   '/auth-error': typeof AuthErrorRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/open-source-seo-tool': typeof OpenSourceSeoToolRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -727,10 +771,14 @@ export interface FileRoutesByTo {
   '/subscribe': typeof AuthenticatedSubscribeRoute
   '/yc': typeof AuthenticatedYcRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/alternatives/$tool': typeof AlternativesToolRoute
   '/api/firebase-config': typeof ApiFirebaseConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/privacy-region': typeof ApiPrivacyRegionRoute
   '/api/sign-up-status': typeof ApiSignUpStatusRoute
+  '/docs/mcp': typeof DocsMcpRoute
+  '/docs/self-hosting': typeof DocsSelfHostingRoute
+  '/features/$feature': typeof FeaturesFeatureRoute
   '/help/authentication': typeof HelpAuthenticationRoute
   '/r/$reportId': typeof RReportIdRoute
   '/billing/fix-payment': typeof AppBillingFixPaymentRoute
@@ -799,6 +847,8 @@ export interface FileRoutesById {
   '/auth-error': typeof AuthErrorRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/open-source-seo-tool': typeof OpenSourceSeoToolRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -819,10 +869,14 @@ export interface FileRoutesById {
   '/_authenticated/subscribe': typeof AuthenticatedSubscribeRoute
   '/_authenticated/yc': typeof AuthenticatedYcRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/alternatives/$tool': typeof AlternativesToolRoute
   '/api/firebase-config': typeof ApiFirebaseConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/privacy-region': typeof ApiPrivacyRegionRoute
   '/api/sign-up-status': typeof ApiSignUpStatusRoute
+  '/docs/mcp': typeof DocsMcpRoute
+  '/docs/self-hosting': typeof DocsSelfHostingRoute
+  '/features/$feature': typeof FeaturesFeatureRoute
   '/help/authentication': typeof HelpAuthenticationRoute
   '/r/$reportId': typeof RReportIdRoute
   '/_app/': typeof AppIndexRoute
@@ -896,6 +950,8 @@ export interface FileRouteTypes {
     | '/auth-error'
     | '/forgot-password'
     | '/llms.txt'
+    | '/open-source-seo-tool'
+    | '/pricing'
     | '/privacy'
     | '/reset-password'
     | '/robots.txt'
@@ -916,10 +972,14 @@ export interface FileRouteTypes {
     | '/subscribe'
     | '/yc'
     | '/accept-invitation/$id'
+    | '/alternatives/$tool'
     | '/api/firebase-config'
     | '/api/health'
     | '/api/privacy-region'
     | '/api/sign-up-status'
+    | '/docs/mcp'
+    | '/docs/self-hosting'
+    | '/features/$feature'
     | '/help/authentication'
     | '/r/$reportId'
     | '/p/$projectId'
@@ -990,6 +1050,8 @@ export interface FileRouteTypes {
     | '/auth-error'
     | '/forgot-password'
     | '/llms.txt'
+    | '/open-source-seo-tool'
+    | '/pricing'
     | '/privacy'
     | '/reset-password'
     | '/robots.txt'
@@ -1009,10 +1071,14 @@ export interface FileRouteTypes {
     | '/subscribe'
     | '/yc'
     | '/accept-invitation/$id'
+    | '/alternatives/$tool'
     | '/api/firebase-config'
     | '/api/health'
     | '/api/privacy-region'
     | '/api/sign-up-status'
+    | '/docs/mcp'
+    | '/docs/self-hosting'
+    | '/features/$feature'
     | '/help/authentication'
     | '/r/$reportId'
     | '/billing/fix-payment'
@@ -1080,6 +1146,8 @@ export interface FileRouteTypes {
     | '/auth-error'
     | '/forgot-password'
     | '/llms.txt'
+    | '/open-source-seo-tool'
+    | '/pricing'
     | '/privacy'
     | '/reset-password'
     | '/robots.txt'
@@ -1100,10 +1168,14 @@ export interface FileRouteTypes {
     | '/_authenticated/subscribe'
     | '/_authenticated/yc'
     | '/accept-invitation/$id'
+    | '/alternatives/$tool'
     | '/api/firebase-config'
     | '/api/health'
     | '/api/privacy-region'
     | '/api/sign-up-status'
+    | '/docs/mcp'
+    | '/docs/self-hosting'
+    | '/features/$feature'
     | '/help/authentication'
     | '/r/$reportId'
     | '/_app/'
@@ -1178,6 +1250,8 @@ export interface RootRouteChildren {
   AuthErrorRoute: typeof AuthErrorRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  OpenSourceSeoToolRoute: typeof OpenSourceSeoToolRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -1188,10 +1262,14 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93HttpMessageSignaturesDirectoryRoute: typeof Char91DotwellKnownChar93HttpMessageSignaturesDirectoryRoute
   Char91DotwellKnownChar93OpenaiAppsChallengeRoute: typeof Char91DotwellKnownChar93OpenaiAppsChallengeRoute
   AcceptInvitationIdRoute: typeof AcceptInvitationIdRoute
+  AlternativesToolRoute: typeof AlternativesToolRoute
   ApiFirebaseConfigRoute: typeof ApiFirebaseConfigRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiPrivacyRegionRoute: typeof ApiPrivacyRegionRoute
   ApiSignUpStatusRoute: typeof ApiSignUpStatusRoute
+  DocsMcpRoute: typeof DocsMcpRoute
+  DocsSelfHostingRoute: typeof DocsSelfHostingRoute
+  FeaturesFeatureRoute: typeof FeaturesFeatureRoute
   HelpAuthenticationRoute: typeof HelpAuthenticationRoute
   RReportIdRoute: typeof RReportIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -1251,6 +1329,20 @@ declare module '@tanstack/react-router' {
       path: '/llms.txt'
       fullPath: '/llms.txt'
       preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/open-source-seo-tool': {
+      id: '/open-source-seo-tool'
+      path: '/open-source-seo-tool'
+      fullPath: '/open-source-seo-tool'
+      preLoaderRoute: typeof OpenSourceSeoToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1400,6 +1492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcceptInvitationIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alternatives/$tool': {
+      id: '/alternatives/$tool'
+      path: '/alternatives/$tool'
+      fullPath: '/alternatives/$tool'
+      preLoaderRoute: typeof AlternativesToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/firebase-config': {
       id: '/api/firebase-config'
       path: '/api/firebase-config'
@@ -1426,6 +1525,27 @@ declare module '@tanstack/react-router' {
       path: '/api/sign-up-status'
       fullPath: '/api/sign-up-status'
       preLoaderRoute: typeof ApiSignUpStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/mcp': {
+      id: '/docs/mcp'
+      path: '/docs/mcp'
+      fullPath: '/docs/mcp'
+      preLoaderRoute: typeof DocsMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/self-hosting': {
+      id: '/docs/self-hosting'
+      path: '/docs/self-hosting'
+      fullPath: '/docs/self-hosting'
+      preLoaderRoute: typeof DocsSelfHostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/$feature': {
+      id: '/features/$feature'
+      path: '/features/$feature'
+      fullPath: '/features/$feature'
+      preLoaderRoute: typeof FeaturesFeatureRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help/authentication': {
@@ -2104,6 +2224,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthErrorRoute: AuthErrorRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  OpenSourceSeoToolRoute: OpenSourceSeoToolRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -2116,10 +2238,14 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OpenaiAppsChallengeRoute:
     Char91DotwellKnownChar93OpenaiAppsChallengeRoute,
   AcceptInvitationIdRoute: AcceptInvitationIdRoute,
+  AlternativesToolRoute: AlternativesToolRoute,
   ApiFirebaseConfigRoute: ApiFirebaseConfigRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiPrivacyRegionRoute: ApiPrivacyRegionRoute,
   ApiSignUpStatusRoute: ApiSignUpStatusRoute,
+  DocsMcpRoute: DocsMcpRoute,
+  DocsSelfHostingRoute: DocsSelfHostingRoute,
+  FeaturesFeatureRoute: FeaturesFeatureRoute,
   HelpAuthenticationRoute: HelpAuthenticationRoute,
   RReportIdRoute: RReportIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

@@ -1,8 +1,9 @@
 # Self-host SEO Pilot from source
 
-SEO Pilot is a development build. This guide builds from source;
-there is no published SEO Pilot container image yet. The complete integrated
-platform is still being implemented.
+This guide builds SEO Pilot from source. Most people don't need it: the
+[one-command install](../README.md#use-it-yourself) downloads the published
+image (`ghcr.io/black12-ag/seo-pilot-app`, for amd64 and arm64) and starts it.
+Build from source when you want to change the code or check the build yourself.
 
 ## Start locally
 
