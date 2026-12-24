@@ -73,6 +73,12 @@ describe("lockdown", () => {
       assert.equal(generate.body.error.code, "engine_blocked");
     });
 
+  it("passes when the CLI only adds its own notes", async () => {
+    const notes = { steps: ["system_message", "error_message"] };
+    const fx = await fixture({ behavior: { lockdown: notes } });
+    await selectAgyAndPass(fx);
+  });
+
   it("blocks when the test can't finish", async () => {
     const fx = await fixture({
       behavior: { lockdown: { status: "ERROR", error: "x", exitCode: 3 } },
@@ -246,11 +252,11 @@ describe("lockdown", () => {
     assert.equal(await tests(), 1);
     await fx.json("POST", "/v1/engine", {
       engine: "agy",
-      model: "Gemini 3.8 Flash (High)",
+      model: "Gemini Hydrogen (High)",
     });
     const result = await fx.json("POST", "/v1/generate", { prompt: "x" });
     assert.equal(result.status, 200);
-    assert.equal(result.body.model, "Gemini 3.8 Flash (High)");
+    assert.equal(result.body.model, "Gemini Hydrogen (High)");
     assert.equal(await tests(), 2);
   });
 

@@ -95,7 +95,11 @@ const isTimeout = (error: unknown) =>
 
 async function set(
   actor: Actor,
-  choice: { engine: string; model: string | null },
+  choice: {
+    engine: string;
+    model: string | null;
+    quickModel: string | null;
+  },
 ) {
   const env = await loadEnv();
   await requireManager(actor, env);

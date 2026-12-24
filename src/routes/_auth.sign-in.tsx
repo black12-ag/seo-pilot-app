@@ -32,6 +32,16 @@ const signInSchema = z.object({
 });
 
 export const Route = createFileRoute("/_auth/sign-in")({
+  head: () => ({
+    meta: [
+      { title: "Sign in | SEO Pilot" },
+      {
+        name: "description",
+        content:
+          "Sign in to your SEO Pilot workspace to see site audits, Google rankings, keyword ideas and AI visibility.",
+      },
+    ],
+  }),
   validateSearch: authRedirectSearchSchema,
   component: SignInPage,
 });

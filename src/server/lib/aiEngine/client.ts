@@ -29,6 +29,7 @@ const lockdownSchema = z.object({
 const aiEngineStatusSchema = z.object({
   engine: z.string(),
   model: z.string().nullable(),
+  quickModel: z.string().nullish(),
   usable: z.boolean(),
   message: z.string().nullable(),
   queue: z.object({ running: z.number(), waiting: z.number() }),
@@ -179,7 +180,11 @@ export const fetchAiEngineStatus = (connection: AiEngineConnection) =>
 
 export const setAiEngineChoice = (
   connection: AiEngineConnection,
-  choice: { engine: string; model: string | null },
+  choice: {
+    engine: string;
+    model: string | null;
+    quickModel: string | null;
+  },
 ) =>
   request(connection, "/v1/engine", {
     body: choice,
@@ -199,7 +204,7 @@ export const testAiEngineChoice = (
 
 export const generateWithAiEngine = (
   connection: AiEngineConnection,
-  input: { prompt: string; schema?: object },
+  input: { prompt: string; schema?: object; quick?: boolean },
   signal: AbortSignal | undefined,
 ) =>
   request(connection, "/v1/generate", {

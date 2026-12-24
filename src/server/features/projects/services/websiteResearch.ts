@@ -202,6 +202,7 @@ export async function researchWebsiteDetailed(
           await requireAiAccess(),
           await getOptionalEnvValue("OPENROUTER_MODEL"),
           "low",
+          "careful",
         ),
         output: Output.object({
           schema: outputSchema,

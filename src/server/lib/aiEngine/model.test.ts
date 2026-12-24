@@ -9,6 +9,7 @@ const connection = { url: "http://engine.test", token: "secret-token" };
 const model = createAiEngineModel(connection, {
   engine: "agy",
   model: "Gemini 3.8 Flash (Low)",
+  quick: false,
 });
 
 const sentSchema = z.object({

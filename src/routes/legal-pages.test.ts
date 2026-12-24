@@ -28,6 +28,14 @@ describe("legal pages", () => {
     expect(privacy).toContain("support@viral4all.com");
   });
 
+  it("describes the page to search engines and link previews", async () => {
+    const privacy = await read(PrivacyRoute);
+    expect(privacy).toMatch(/<meta name="description" content="[^"]{70,160}"/);
+    expect(privacy).toContain(
+      '<link rel="canonical" href="https://seo.example.com/privacy" />',
+    );
+  });
+
   it("states the age limit and links the policy", async () => {
     const terms = await read(TermsRoute);
     expect(terms).toContain("at least 18");

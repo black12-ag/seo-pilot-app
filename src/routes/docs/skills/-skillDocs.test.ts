@@ -45,7 +45,7 @@ async function getSkill(url: string, skill: string) {
 }
 
 describe("public skill pages", () => {
-  it("lists the built-in skills with links and no scripts", async () => {
+  it("lists the built-in skills with links and no running scripts", async () => {
     const response = await getIndex("https://seo.example.com/docs/skills");
     const $ = load(await response.text());
     expect($("link[rel=canonical]").attr("href")).toBe(
@@ -53,7 +53,33 @@ describe("public skill pages", () => {
     );
     expect($("a[href='/docs/skills/seo-audit']").length).toBe(1);
     expect($("a[href='/docs/skills/weekly-brief']").length).toBe(1);
-    expect($("script")).toHaveLength(0);
+    expect($("script:not([type='application/ld+json'])")).toHaveLength(0);
+  });
+
+  it("gives every skill page a search-length description and breadcrumbs", async () => {
+    const index = load(
+      await (await getIndex("https://seo.example.com/docs/skills")).text(),
+    );
+    const names = index(".skill-list a")
+      .toArray()
+      .map((link) => index(link).attr("href")?.split("/").pop() ?? "");
+    expect(names.length).toBeGreaterThan(5);
+    for (const name of names) {
+      const page = await getSkill(
+        `https://seo.example.com/docs/skills/${name}`,
+        name,
+      );
+      const $ = load(await page.text());
+      const description = $("meta[name=description]").attr("content") ?? "";
+      expect(description.length, name).toBeGreaterThan(50);
+      expect(description.length, name).toBeLessThanOrEqual(160);
+      expect(description, name).not.toContain("Use when");
+      expect(
+        JSON.parse($("script[type='application/ld+json']").text()),
+      ).toMatchObject({
+        "@graph": [{ "@type": "TechArticle" }, { "@type": "BreadcrumbList" }],
+      });
+    }
   });
 
   it("renders one skill, downloads its SKILL.md and 404s unknown names", async () => {

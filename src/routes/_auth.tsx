@@ -9,7 +9,9 @@ import { PageLoading } from "@/client/components/Spinner";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
 import { getCurrentAuthRedirect, isDocumentRoute } from "@/lib/auth-redirect";
 
+// Sign-in and account forms: nothing here belongs in search results.
 export const Route = createFileRoute("/_auth")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
   validateSearch: authRedirectSearchSchema,
   component: AuthPageLayout,
 });

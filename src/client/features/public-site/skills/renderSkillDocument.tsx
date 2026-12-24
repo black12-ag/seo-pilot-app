@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { jsonLd } from "@/shared/jsonLd";
 import { PUBLIC_PAGE_CACHE_HEADERS } from "@/shared/public-page-headers";
 import skillDocsCss from "./skillDocs.css?raw";
 
-// Public, static skill documentation: no scripts, no app shell.
+// Public, static skill documentation: no running scripts, no app shell.
 export function renderSkillDocument(input: {
   title: string;
   description: string;
   canonical: string;
+  /** schema.org data describing the page. */
+  structuredData: Record<string, unknown>;
   body: ReactNode;
 }) {
   const html =
@@ -27,6 +30,11 @@ export function renderSkillDocument(input: {
           <meta
             property="og:image"
             content={`${new URL(input.canonical).origin}/og-image.png`}
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLd(input.structuredData) }}
           />
           <meta name="theme-color" content="#f3f1ea" />
           <link rel="icon" type="image/svg+xml" href="/seo-pilot-mark.svg" />

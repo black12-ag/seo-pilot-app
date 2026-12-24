@@ -115,16 +115,16 @@ describe("engine choice", () => {
     const fx = await fixture();
     await fx.json("POST", "/v1/engine", {
       engine: "agy",
-      model: "Gemini 3.8 Flash (Medium)",
+      model: "Gemini Hydrogen (Medium)",
     });
     const file = join(fx.dir, "state", "state.json");
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), {
       engine: "agy",
-      model: "Gemini 3.8 Flash (Medium)",
+      model: "Gemini Hydrogen (Medium)",
     });
     const status = await fx.json("GET", "/v1/status");
     assert.equal(status.body.engine, "agy");
-    assert.equal(status.body.model, "Gemini 3.8 Flash (Medium)");
+    assert.equal(status.body.model, "Gemini Hydrogen (Medium)");
   });
 
   it("refuses unknown engines and models that could read as flags", async () => {
@@ -173,6 +173,69 @@ describe("engine choice", () => {
 });
 
 describe("running a job", () => {
+  it("runs quick jobs on the quick model, once each model has passed", async () => {
+    const fx = await fixture({ behavior: { job: { text: "ok" } } });
+    const set = await fx.json("POST", "/v1/engine", {
+      engine: "agy",
+      model: "Gemini Hydrogen (High)",
+      quickModel: "Gemini Hydrogen (Low)",
+    });
+    assert.equal(set.body.quickModel, "Gemini Hydrogen (Low)");
+    const models = [];
+    for (const quick of [true, false, true])
+      models.push(
+        (await fx.json("POST", "/v1/generate", { prompt: "x", quick })).body
+          .model,
+      );
+    assert.deepEqual(models, [
+      "Gemini Hydrogen (Low)",
+      "Gemini Hydrogen (High)",
+      "Gemini Hydrogen (Low)",
+    ]);
+    const tested = (await realJobs(fx))
+      .filter(({ stdin }) => stdin.includes("Safety check"))
+      .map(({ args }) => args.find((arg) => arg.startsWith("Gemini")));
+    assert.deepEqual(tested.toSorted(), [
+      "Gemini Hydrogen (High)",
+      "Gemini Hydrogen (Low)",
+    ]);
+  });
+
+  it("turns both models off when a quick job uses a tool", async () => {
+    const fx = await fixture({ behavior: { job: { text: "ok" } } });
+    await fx.json("POST", "/v1/engine", {
+      engine: "agy",
+      model: "Gemini Hydrogen (High)",
+      quickModel: "Gemini Hydrogen (Low)",
+    });
+    assert.equal((await fx.json("POST", "/v1/test", {})).body.passed, true);
+    await fx.setBehavior({ job: { tools: ["run_command"] } });
+    await fx.json("POST", "/v1/generate", { prompt: "x", quick: true });
+    await fx.setBehavior({ job: { text: "ok" } });
+    for (const quick of [true, false])
+      assert.equal(
+        (await fx.json("POST", "/v1/generate", { prompt: "x", quick })).body
+          .error.code,
+        "engine_blocked",
+      );
+  });
+
+  it("stops at the daily limit without starting the CLI", async () => {
+    const fx = await fixture({
+      behavior: { job: { text: "ok" } },
+      env: { AI_ENGINE_DAILY_JOBS: "1" },
+    });
+    await selectAgyAndPass(fx);
+    assert.equal(
+      (await fx.json("POST", "/v1/generate", { prompt: "x" })).status,
+      200,
+    );
+    const before = (await realJobs(fx)).length;
+    const second = await fx.json("POST", "/v1/generate", { prompt: "x" });
+    assert.equal(second.body.error.code, "daily_limit");
+    assert.equal((await realJobs(fx)).length, before);
+  });
+
   it("passes fixed args and sends the prompt on stdin, never in the args", async () => {
     const fx = await fixture({ behavior: { job: { text: "hello" } } });
     await selectAgyAndPass(fx);

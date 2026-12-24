@@ -42,7 +42,15 @@ beforeEach(() => {
 
 it.each([
   ["get", () => AiEngineSettings.get(member)],
-  ["set", () => AiEngineSettings.set(member, { engine: "agy", model: null })],
+  [
+    "set",
+    () =>
+      AiEngineSettings.set(member, {
+        engine: "agy",
+        model: null,
+        quickModel: null,
+      }),
+  ],
   ["test", () => AiEngineSettings.test(member, "agy")],
 ])(
   "refuses a member on %s and never calls the service",
@@ -70,7 +78,11 @@ it.each([
     status: { engine: "agy" },
   });
   await expect(
-    AiEngineSettings.set(actor, { engine: "agy", model: null }),
+    AiEngineSettings.set(actor, {
+      engine: "agy",
+      model: null,
+      quickModel: null,
+    }),
   ).resolves.toMatchObject({ engine: "agy" });
 });
 
@@ -79,7 +91,12 @@ it("with accounts, refuses the owner of a later organization", async () => {
   isFirstUser.mockResolvedValue(false);
   for (const call of [
     () => AiEngineSettings.get(owner),
-    () => AiEngineSettings.set(owner, { engine: "agy", model: null }),
+    () =>
+      AiEngineSettings.set(owner, {
+        engine: "agy",
+        model: null,
+        quickModel: null,
+      }),
     () => AiEngineSettings.test(owner, "agy"),
   ])
     await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -91,7 +108,11 @@ it("with accounts, lets the first account change the engine", async () => {
   isFirstUser.mockResolvedValue(true);
   fetchMock.mockImplementation(async () => Response.json(status));
   await expect(
-    AiEngineSettings.set(owner, { engine: "agy", model: null }),
+    AiEngineSettings.set(owner, {
+      engine: "agy",
+      model: null,
+      quickModel: null,
+    }),
   ).resolves.toMatchObject({ engine: "agy" });
   expect(isFirstUser).toHaveBeenCalledWith("u1");
 });
@@ -102,7 +123,12 @@ it("says plainly that the hosted service can't use a subscription", async () => 
     state: "hosted",
   });
   for (const call of [
-    () => AiEngineSettings.set(admin, { engine: "agy", model: null }),
+    () =>
+      AiEngineSettings.set(admin, {
+        engine: "agy",
+        model: null,
+        quickModel: null,
+      }),
     () => AiEngineSettings.test(admin, "agy"),
   ])
     await expect(call()).rejects.toThrow(
@@ -118,7 +144,11 @@ it("shows how to set up without the env vars", async () => {
     apiKeySet: true,
   });
   await expect(
-    AiEngineSettings.set(admin, { engine: "agy", model: null }),
+    AiEngineSettings.set(admin, {
+      engine: "agy",
+      model: null,
+      quickModel: null,
+    }),
   ).rejects.toMatchObject({
     message: "Set AI_ENGINE_URL and AI_ENGINE_TOKEN first.",
   });

@@ -34,6 +34,7 @@ export type AiAccess =
         connection: AiEngineConnection;
         engine: string;
         model: string;
+        quickModel: string | null;
       };
     };
 
@@ -111,7 +112,12 @@ export async function resolveAiRoute(
     };
   return {
     access: {
-      subscription: { connection, engine: status.engine, model: status.model },
+      subscription: {
+        connection,
+        engine: status.engine,
+        model: status.model,
+        quickModel: status.quickModel ?? null,
+      },
     },
     message: null,
   };
@@ -215,6 +221,9 @@ async function openAiBlockedHere(): Promise<boolean> {
  * separate reasoning channel and are billed as output tokens, which the usage
  * accounting above captures.
  *
+ * `job` picks between the two models of the operator's own AI: a small one for
+ * checks and tracked questions, and the main one for plans and writing.
+ *
  * Sync on purpose: Think's `getModel()` hook is sync and runs on every turn,
  * so the SAM agent reads its access/model from its DO env and builds here.
  */
@@ -222,10 +231,17 @@ export function buildChatAgentModel(
   access: AiAccess,
   modelId?: string,
   reasoningEffort: "max" | "low" = "max",
+  job: "quick" | "careful" = reasoningEffort === "max" ? "careful" : "quick",
 ): LanguageModelV3 {
   if ("subscription" in access) {
-    const { connection, engine, model } = access.subscription;
-    return createAiEngineModel(connection, { engine, model });
+    const { connection, engine, model, quickModel } = access.subscription;
+    return job === "quick" && quickModel
+      ? createAiEngineModel(connection, {
+          engine,
+          model: quickModel,
+          quick: true,
+        })
+      : createAiEngineModel(connection, { engine, model, quick: false });
   }
   const model = modelId ?? DEFAULT_CHAT_AGENT_MODEL;
   const openrouter =

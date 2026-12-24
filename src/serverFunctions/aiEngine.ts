@@ -15,6 +15,7 @@ export const setAiEngine = createServerFn({ method: "POST" })
     z.object({
       engine: engineSchema,
       model: z.string().min(1).max(80).nullable(),
+      quickModel: z.string().min(1).max(80).nullable(),
     }),
   )
   .handler(({ context, data }) => AiEngineSettings.set(context, data));

@@ -176,13 +176,44 @@ it("doesn't trip the cost check on a subscription run, and still does otherwise"
   expect(() => requireOpenRouterCostUsd({})).toThrow();
 });
 
-it("builds the engine model from subscription access", () => {
-  const model = buildChatAgentModel({
-    subscription: {
-      connection: { url: "http://engine.test", token: "t" },
-      engine: "claude",
-      model: "sonnet",
-    },
+it("sends checks to the quick model and everything else to the main one", async () => {
+  const jobs: unknown[] = [];
+  fetchMock.mockImplementation(async (input, init) => {
+    if (z.string().parse(input).endsWith("/v1/status"))
+      return Response.json({
+        engine: "codex",
+        model: "gpt-6.1-sol",
+        quickModel: "gpt-6-luna",
+        usable: true,
+        message: null,
+        queue: { running: 0, waiting: 0 },
+        engines: {},
+      });
+    jobs.push(
+      z
+        .object({ quick: z.boolean().optional() })
+        .parse(JSON.parse(z.string().parse(init?.body))).quick,
+    );
+    return Response.json({
+      engine: "codex",
+      model: "m",
+      text: "ok",
+      structured: null,
+      usage: null,
+      billing: "included_in_subscription",
+    });
   });
-  expect(model.modelId).toBe("claude/sonnet");
+  const { access } = await resolveAiRoute(engineEnv);
+  if (!access) throw new Error("no access");
+  const check = buildChatAgentModel(access, undefined, "low");
+  const draft = buildChatAgentModel(access, undefined, "low", "careful");
+  const chat = buildChatAgentModel(access);
+  expect([check.modelId, draft.modelId, chat.modelId]).toEqual([
+    "codex/gpt-6-luna",
+    "codex/gpt-6.1-sol",
+    "codex/gpt-6.1-sol",
+  ]);
+  for (const model of [check, draft])
+    await generateText({ model, prompt: "x" });
+  expect(jobs).toEqual([true, undefined]);
 });

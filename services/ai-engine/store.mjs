@@ -8,7 +8,7 @@ const DEFAULT_STATE = { engine: "api", model: null };
 // quietly going back to spending the API key.
 const UNREADABLE_STATE = { engine: "unreadable", model: null };
 
-/** The chosen engine and model, kept in a small file so restarts keep them. */
+/** The chosen engine and its models, kept in a small file so restarts keep them. */
 export function createStore(file) {
   return {
     async read() {
@@ -18,6 +18,9 @@ export function createStore(file) {
         return {
           engine: parsed.engine,
           model: typeof parsed.model === "string" ? parsed.model : null,
+          ...(typeof parsed.quickModel === "string"
+            ? { quickModel: parsed.quickModel }
+            : {}),
         };
       } catch (error) {
         if (error.code === "ENOENT") return { ...DEFAULT_STATE };
