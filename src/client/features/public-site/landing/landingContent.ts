@@ -45,6 +45,7 @@ export const features = [
     blurb:
       "Our crawler reads every page the way a search engine does and keeps each check as evidence you can compare later.",
     visual: "audit",
+    href: "/features/site-audit",
   },
   {
     name: "Rank Tracking",
@@ -53,6 +54,7 @@ export const features = [
     blurb:
       "Your real average Google position for every keyword, every day, with the last 30 days filled in the moment you add it.",
     visual: "rank",
+    href: "/features/rank-tracking",
   },
   {
     name: "AI Visibility",
@@ -61,6 +63,7 @@ export const features = [
     blurb:
       "Ask your tracked questions through your signed-in agy, claude or codex and see if your brand is mentioned, and which sources are cited.",
     visual: "ai",
+    href: "/features/ai-visibility",
   },
   {
     name: "Backlinks",
@@ -69,6 +72,7 @@ export const features = [
     blurb:
       "Which sites link to you and your competitors, from Common Crawl's free public web graph, refreshed with one monthly command.",
     visual: "links",
+    href: "/features/backlinks",
   },
 ] as const;
 
@@ -138,3 +142,39 @@ export const connectSteps = [
     guide: "SELF_HOSTING_SEO_PILOT.md",
   },
 ];
+
+// Shown on the page and sent to search engines as FAQ data: one text for both.
+export const faq = [
+  [
+    "Is SEO Pilot really free?",
+    "Yes. It is MIT-licensed with no subscription. You pay only for your own hosting and any optional service you choose, such as DataForSEO or OpenRouter.",
+  ],
+  [
+    "What do I need to run it?",
+    "A computer or server with Docker, about 2 GB of free memory (4 GB if you also run AI on your own login) and Git.",
+  ],
+  [
+    "Does it work without a DataForSEO key?",
+    "Yes. Audits, Search Console and Analytics reports, rank tracking and keyword ideas for your own site, Common Crawl backlinks and AI visibility on your own AI login all work without it. Search volume, keyword difficulty, competitor discovery, link-level backlinks, live rank checks for other sites and local map rankings need the key.",
+  ],
+  [
+    "Where do the rankings come from?",
+    "Your own Google Search Console: Google's average position for each keyword, each day. It covers sites you have verified there. SEO Pilot never scrapes Google.",
+  ],
+  [
+    "Is it an Ahrefs or Semrush alternative?",
+    "For your own site's audits, rankings, keyword ideas and referring domains, yes. It has no index of the whole web, so search volume and competitor traffic come only from the optional DataForSEO key.",
+  ],
+  [
+    "How does AI visibility work?",
+    "It asks your tracked prompts through your own signed-in agy, claude or codex and records whether your brand and competitors are named and which links are given. These answers come from what the model knows, without a live web search.",
+  ],
+  [
+    "Can I use it from Claude Code or Codex?",
+    "Yes. Your install has an MCP server, and every built-in skill can be downloaded as a SKILL.md file.",
+  ],
+  [
+    "Where does my data go?",
+    "Your projects and results are stored on your own server. SEO Pilot sends data to an outside service, such as Google or your AI provider, only when a feature needs it. The privacy page lists each one.",
+  ],
+] as const;

@@ -5,3 +5,15 @@ export function jsonLd(data: Record<string, unknown>) {
     "\\u003c",
   );
 }
+
+/** A schema.org breadcrumb trail, from the site's home down to the page. */
+export function breadcrumbList(crumbs: { name: string; item: string }[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      ...crumb,
+    })),
+  };
+}

@@ -113,5 +113,5 @@ Your installation's authenticated `/mcp` endpoint exposes `list_content`,
 `request_content_review` and `get_content_review`. SAM uses the same services
 with its current project. Machine clients can request a review and follow the
 human review link, but cannot approve it. Tool previews can be limited; use the
-authenticated download for the complete artifact. See the [MCP setup guide](/docs/mcp)
+authenticated download for the complete artifact. See the [MCP setup guide](https://seo.viral4all.com/docs/mcp)
 and use your own installation's endpoint when self-hosting.

@@ -16,12 +16,14 @@ vi.mock("@/lib/auth", () => ({
 import { load } from "cheerio";
 import { Route as WelcomeRoute } from "@/routes/welcome";
 import { Route as SkillsRoute } from "@/routes/docs/skills/index";
+import { Route as PricingRoute } from "@/routes/pricing";
 import { Route as PrivacyRoute } from "@/routes/privacy";
 
 const pages = [
   ["/welcome", WelcomeRoute],
   ["/docs/skills", SkillsRoute],
   ["/privacy", PrivacyRoute],
+  ["/pricing", PricingRoute],
 ] as const;
 
 type Page = {

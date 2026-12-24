@@ -7,9 +7,9 @@ export function ConnectSection() {
     <section id="connect" className="section">
       <div className="section-head">
         <div>
-          <Eyebrow>Connect Your Accounts</Eyebrow>
-          <h2 className="heading heading-lg narrow" data-lines>
-            Link what you use, in minutes.
+          <Eyebrow>Link what you use, in minutes</Eyebrow>
+          <h2 className="heading heading-wide" data-lines>
+            Connect Search Console, Analytics and your AI login
           </h2>
         </div>
         <p className="head-note">Step-by-step guides</p>
