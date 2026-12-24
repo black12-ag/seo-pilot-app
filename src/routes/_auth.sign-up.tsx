@@ -78,18 +78,18 @@ function SignUpPage() {
     const value = search[name];
     if (value) onboardingSearch.set(name, value);
   }
+  // The standalone Docker edition: the server accepts a sign-up for the first
+  // account, an invited address or, when the operator opens it, anyone
+  // (src/server/standalone/sign-up.ts). It has no onboarding page.
+  const standalone = isBetterAuthMode && !isHostedMode;
   const postSignupRedirect =
-    redirectTo !== "/"
+    standalone || redirectTo !== "/"
       ? redirectTo
       : onboardingSearch.size > 0
         ? `/onboarding?${onboardingSearch.toString()}`
         : "/onboarding";
   const [showEmailForm, setShowEmailForm] = useState(false);
   const google = useGoogleAuth({ redirectTo, postSignupRedirect });
-  // The standalone Docker edition: the server accepts a sign-up for the first
-  // account, an invited address or, when the operator opens it, anyone
-  // (src/server/standalone/sign-up.ts).
-  const standalone = isBetterAuthMode && !isHostedMode;
   const invited = redirectTo.startsWith("/accept-invitation/");
   const signUpStatus = useQuery({
     ...signUpStatusQueryOptions(),
