@@ -20,6 +20,7 @@ vi.mock("@/db/d1/client", () => ({ d1Db: testDb.db }));
 vi.mock("@/db/pg/client", () => ({ pgDb: testDb.db }));
 vi.mock("@/db/runBatch", () => ({ runBatch: testDb.runBatch }));
 import { getAuth } from "@/lib/auth";
+import { resolveHostedContext } from "@/middleware/ensure-user/hosted";
 import { createFirebaseTestClient } from "./firebase-test-db";
 import { createFirebaseTestTokens } from "./firebase-test-tokens";
 
@@ -64,14 +65,13 @@ afterEach(() => vi.unstubAllGlobals());
 afterAll(testDb.close);
 
 it.each([
-  ["token", "/api-key/create"],
   ["token", "/sign-in/firebase"],
   ["native session", "/api-key/create"],
 ])(
   "rejects expired %s at %s after the provider lookup returns",
   async (boundary, path) => {
     const now = Math.floor(Date.now() / 1_000);
-    const expiry = now + 60;
+    const expiry = now + 600;
     const idToken = await fixture.token({ exp: expiry });
     const google = await request("/sign-in/firebase", { idToken });
     expect(google.status).toBe(200);
@@ -133,3 +133,29 @@ it.each([
     }
   },
 );
+
+it("keeps a Google session for 7 days, past its hour-long token, and no longer", async () => {
+  const now = Math.floor(Date.now() / 1_000);
+  const google = await request("/sign-in/firebase", {
+    idToken: await fixture.token({ exp: now + 5 }),
+  });
+  expect(google.headers.get("set-cookie")).toContain("Max-Age=604800");
+  const headers = new Headers({ cookie: cookies(google) });
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    // Used on day 6: it must not start another 7 days.
+    vi.setSystemTime((now + 6 * 86_400) * 1_000);
+    expect((await resolveHostedContext(headers)).userEmail).toBe(
+      "owner@example.com",
+    );
+    vi.setSystemTime((now + 7 * 86_400 + 10) * 1_000);
+    const ended = await request("/get-session", undefined, cookies(google));
+    expect(await ended.json()).toBeNull();
+    await expect(resolveHostedContext(headers)).rejects.toBeTruthy();
+    expect(
+      await testDb.execute("select session_id from firebase_session_proofs"),
+    ).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});

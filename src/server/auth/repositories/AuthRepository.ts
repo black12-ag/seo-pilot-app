@@ -2,6 +2,7 @@ import {
   aliasedTable,
   and,
   asc,
+  count,
   desc,
   eq,
   exists,
@@ -19,6 +20,7 @@ import {
   invitation,
   member,
   organization,
+  projects,
   user as authUser,
   userSignupCampaigns,
 } from "@/db/schema";
@@ -280,6 +282,21 @@ async function hasAnyUser() {
   return first !== undefined;
 }
 
+async function countUsersCreatedSince(since: Date) {
+  const [row] = await db
+    .select({ value: count() })
+    .from(authUser)
+    .where(gt(authUser.createdAt, since));
+  return row?.value ?? 0;
+}
+
+async function confirmEmail(userId: string) {
+  await db
+    .update(authUser)
+    .set({ emailVerified: true, updatedAt: new Date() })
+    .where(eq(authUser.id, userId));
+}
+
 async function isFirstUser(userId: string) {
   const [first] = await db
     .select({ id: authUser.id })
@@ -287,6 +304,32 @@ async function isFirstUser(userId: string) {
     .orderBy(asc(authUser.createdAt), asc(authUser.id))
     .limit(1);
   return first?.id === userId;
+}
+
+/** Whether the first user, the administrator, owns this workspace. */
+async function isAdministratorWorkspace(
+  workspace: { organizationId: string } | { projectId: string },
+) {
+  const organizationId =
+    "organizationId" in workspace
+      ? workspace.organizationId
+      : db
+          .select({ id: projects.organizationId })
+          .from(projects)
+          .where(eq(projects.id, workspace.projectId));
+  const [owner] = await db
+    .select({ userId: member.userId })
+    .from(member)
+    .where(
+      and(
+        typeof organizationId === "string"
+          ? eq(member.organizationId, organizationId)
+          : inArray(member.organizationId, organizationId),
+        eq(member.role, "owner"),
+      ),
+    )
+    .limit(1);
+  return owner !== undefined && isFirstUser(owner.userId);
 }
 
 async function getLastActiveOrganizationId(userId: string) {
@@ -368,7 +411,10 @@ export const AuthRepository = {
   getOrganizationOwner,
   hasPendingInvitationForEmail,
   hasAnyUser,
+  countUsersCreatedSince,
+  confirmEmail,
   isFirstUser,
+  isAdministratorWorkspace,
   isAnalyticsOptedOut,
   saveSignupCampaign,
 } as const;

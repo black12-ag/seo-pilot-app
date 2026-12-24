@@ -54,7 +54,7 @@ function projectTarget(domain: string | null) {
 async function getSetup(project: GapProject) {
   const market = resolveLabsMarket({}, project);
   const [providerConfigured, hosted, competitors] = await Promise.all([
-    hasDataforseoAccess(),
+    hasDataforseoAccess({ projectId: project.id }),
     isHostedServerAuthMode(),
     ProjectContextRepository.listCompetitors(project.id),
   ]);
@@ -241,7 +241,7 @@ async function run(
   if (!projectDomain) {
     return { status: "needs_setup", reason: "project_domain_missing" } as const;
   }
-  if (!(await hasDataforseoAccess())) {
+  if (!(await hasDataforseoAccess(customer))) {
     return {
       status: "needs_setup",
       reason: "provider_not_configured",

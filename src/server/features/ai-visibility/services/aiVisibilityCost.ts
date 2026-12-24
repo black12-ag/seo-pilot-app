@@ -73,7 +73,9 @@ export async function estimateCost(
     );
   const scope = aiScope(config, input.promptIds);
   // A check collects only engines whose provider is set up now.
-  const { ready, skipped } = await splitReadyAiEngines(scope.engines);
+  const { ready, skipped } = await splitReadyAiEngines(scope.engines, {
+    projectId: input.projectId,
+  });
   const answers = scope.prompts.flatMap(() => ready);
   const hosted = await isHostedServerAuthMode();
   const cost = aiCostForAnswers(answers, hosted, "queued");

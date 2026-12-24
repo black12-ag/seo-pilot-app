@@ -22,7 +22,7 @@ try {
   });
 }
 // password: email and password accounts (the first visitor creates the
-// admin's, invitations add the rest). local_noauth: no sign-in and one admin
+// admin's; invitations add the rest unless SIGN_UP_MODE=open). local_noauth: no sign-in and one admin
 // user, as the old Docker image ran (private networks only).
 const authMode = process.env.AUTH_MODE || "password";
 if (!["password", "local_noauth"].includes(authMode))
@@ -45,9 +45,16 @@ if (
   url.password
 )
   throw new Error("BETTER_AUTH_URL must be an origin");
+if (!["", "invite", "open"].includes(process.env.SIGN_UP_MODE ?? ""))
+  throw new Error("SIGN_UP_MODE must be invite or open");
+if (!process.env.RESEND_API_KEY !== !process.env.EMAIL_FROM)
+  throw new Error("Set both RESEND_API_KEY and EMAIL_FROM, or neither");
 await cp("/opt/seo-pilot", `${root}/app`, { recursive: true });
 const config = JSON.parse(await readFile(`${root}/app/wrangler.json`, "utf8"));
 const allowed = [
+  "SIGN_UP_MODE",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
   "AUDIT_RECURRING_POLICY",
   "DATAFORSEO_API_KEY",
   "PAGESPEED_API_KEY",

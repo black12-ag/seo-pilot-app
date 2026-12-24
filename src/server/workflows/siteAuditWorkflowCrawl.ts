@@ -63,6 +63,7 @@ const MAX_QUEUED_PERSIST_BATCHES = 2;
 type CrawlPhaseParams = {
   scheduledAttemptId?: string;
   auditId: string;
+  projectId: string;
   workflowInstanceId: string;
   origin: string;
   maxPages: number;

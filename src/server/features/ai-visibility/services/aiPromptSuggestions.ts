@@ -73,7 +73,7 @@ export async function generateAiPrompts(
     : suggestedAiTopicSchema;
   const result = await generateText({
     model: buildChatAgentModel(
-      await requireAiAccess(),
+      await requireAiAccess(customer),
       await getOptionalEnvValue("OPENROUTER_MODEL"),
       "low",
     ),

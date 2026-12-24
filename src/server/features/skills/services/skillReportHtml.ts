@@ -2,13 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-
-const escapeHtml = (text: string) =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+import { escapeHtml } from "@/shared/escape-html";
 
 // Plain, printable, self-contained: no external requests, no scripts.
 const STYLE = `body{font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1a1a1a;max-width:860px;margin:2rem auto;padding:0 1.25rem}

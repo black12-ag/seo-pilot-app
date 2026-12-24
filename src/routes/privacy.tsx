@@ -31,6 +31,7 @@ const body = `
 <tr><td>Context.dev</td><td>URLs of pages that need rendering, if enabled</td></tr>
 <tr><td>Cloudflare</td><td>Domains we check for site verification. If this workspace runs on Cloudflare, also everything it stores and processes</td></tr>
 <tr><td>IndexNow (Bing and others)</td><td>Your site and the URLs you choose to submit</td></tr>
+<tr><td>Resend</td><td>Your email address and the account link we send you, if this workspace emails sign-up confirmations and password resets</td></tr>
 <tr><td>WordPress</td><td>Your login details and the draft you send, to your own site only</td></tr>
 </table>
 <p><strong>Only on workspaces that sell paid plans:</strong> Autumn and Stripe for billing and cards, Loops for email, Cloudflare Turnstile to stop automated sign-ups, PostHog for product analytics and masked session replay, and Dub and Meta for referrals and advertising. Where these run, you can change analytics, referral and advertising choices in Settings. They default off in the EEA, UK and Switzerland and where your location is unknown, and on elsewhere until you opt out.</p>

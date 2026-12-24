@@ -295,7 +295,7 @@ export async function readCompetitors({
         title: "Add your competitors",
         whyItMatters:
           "With competitors saved, AI visibility can show who is named where you aren't.",
-        nextStep: (await hasDataforseoAccess())
+        nextStep: (await hasDataforseoAccess({ projectId }))
           ? "Add them yourself or run competitor research on the Context page."
           : "Add them yourself on the Context page.",
         evidence: {

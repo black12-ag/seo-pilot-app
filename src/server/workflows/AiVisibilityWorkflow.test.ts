@@ -139,6 +139,7 @@ describe("AI visibility workflow", () => {
     expect(mocks.own).toHaveBeenCalledTimes(2);
     expect(mocks.own).toHaveBeenCalledWith(
       "run",
+      customer,
       { locationCode: 2840, languageCode: "en" },
       own,
     );

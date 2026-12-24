@@ -38,7 +38,7 @@ export async function getTracker(input: {
     repo.getConfiguration(input.projectId),
     repo.listCompetitors(input.projectId),
     repo.listRuns(input.projectId, 10),
-    loadAiProviders(),
+    loadAiProviders({ projectId: input.projectId }),
     repo.getProject(input.projectId),
   ]);
   // A run whose workflow stopped is failed here, so it never looks stuck.

@@ -3,9 +3,13 @@ import { readPages, readSite } from "@/server/lib/scrape";
 import { AppError } from "@/server/lib/errors";
 
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   getOptionalEnvValue: async (name: string) =>
     name === "CONTEXT_API_KEY" ? "context-test-key" : undefined,
 }));
+
+const workspace = { organizationId: "org" };
 
 describe("readSite SSRF guard", () => {
   beforeEach(() => {
@@ -207,7 +211,7 @@ describe("readSite with Context usage", () => {
   it("reads a blocked page through Context and counts its credit", async () => {
     const usage = { cloudflareAttempts: 0, contextCredits: 0 };
 
-    const result = await readSite("store.example.com", 3, usage);
+    const result = await readSite("store.example.com", 3, { usage, workspace });
 
     expect(result.pages).toEqual([
       {
@@ -222,7 +226,10 @@ describe("readSite with Context usage", () => {
   it("does not spend Context credits on a missing page", async () => {
     const usage = { cloudflareAttempts: 0, contextCredits: 0 };
 
-    await readPages(["https://store.example.com/missing"], 1, usage);
+    await readPages(["https://store.example.com/missing"], 1, {
+      usage,
+      workspace,
+    });
 
     expect(usage.contextCredits).toBe(0);
   });
@@ -230,7 +237,10 @@ describe("readSite with Context usage", () => {
   it("does not send a redirect to a blocked host to Context", async () => {
     const usage = { cloudflareAttempts: 0, contextCredits: 0 };
 
-    await readPages(["https://store.example.com/internal"], 1, usage);
+    await readPages(["https://store.example.com/internal"], 1, {
+      usage,
+      workspace,
+    });
 
     expect(usage.contextCredits).toBe(0);
   });
@@ -256,7 +266,7 @@ describe("readSite with Context usage", () => {
       }),
     );
     await expect(
-      readSite("store.example.com", 2, usage, async () => {
+      readSite("store.example.com", 2, { usage, workspace }, async () => {
         if (revoked) throw new AppError("FORBIDDEN");
       }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });

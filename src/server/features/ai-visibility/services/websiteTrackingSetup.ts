@@ -27,7 +27,7 @@ export async function prepareWebsiteTracking(
   const names = new Set<string>();
   const texts = new Set<string>();
   // ChatGPT with a DataForSEO key, else the own AI engine when it's set up.
-  const engine = await defaultAiEngine();
+  const engine = await defaultAiEngine({ projectId: input.projectId });
   // The first three topics seed tracking; the rest stay research keywords.
   const prompts = input.suggestedTopics.slice(0, 3).flatMap((topic) => {
     const name = normalizeAiSuggestion(topic.name);
@@ -74,7 +74,10 @@ export async function startWebsiteTrackingRun(
   if (!config) return;
   // With no provider for its engines there's nothing to run. The prompts stay
   // saved for when one is set up.
-  const { ready } = await splitReadyAiEngines(trackerEngines(config.tracker));
+  const { ready } = await splitReadyAiEngines(
+    trackerEngines(config.tracker),
+    billing,
+  );
   if (!ready.length) return;
   try {
     await startRun(config, "baseline", billing);

@@ -343,26 +343,6 @@ describe(`Firebase public auth boundaries (${testDb.provider})`, () => {
       );
     }
   });
-  it("cannot revive an expired proof through the public native session endpoint", async () => {
-    await linkOwner();
-    const now = Math.floor(Date.now() / 1_000);
-    const google = await signInGoogle({ exp: now + 5 });
-    expect(google.response.status).toBe(200);
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime((now + 10) * 1_000);
-    try {
-      const expired = await request("/get-session", undefined, google.cookie);
-      expect(await expired.json()).toBeNull();
-      expect(
-        await testDb.execute("select session_id from firebase_session_proofs"),
-      ).toHaveLength(0);
-      await expect(
-        resolveHostedContext(new Headers({ cookie: google.cookie })),
-      ).rejects.toBeTruthy();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
   it("rejects ciphertext swapped from another valid session", async () => {
     await linkOwner();
     const original = await signInGoogle();

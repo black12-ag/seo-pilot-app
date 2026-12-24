@@ -18,6 +18,8 @@ vi.mock("cloudflare:workers", () => ({
 vi.mock("@/db", () => ({ db: testDb.db }));
 vi.mock("@/db/runBatch", () => ({ runBatch: testDb.runBatch }));
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   getOptionalEnvValue: async () => "dataforseo-key",
   isHostedServerAuthMode: hosted,
 }));

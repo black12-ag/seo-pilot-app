@@ -1,4 +1,4 @@
-import { isFirebaseBoundUser } from "./firebase-identity";
+import { needsInvitedWorkspace } from "./firebase-identity";
 import { AppError } from "@/server/lib/errors";
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
 import { markDubReferredOrganization } from "@/server/referrals/dub";
@@ -146,7 +146,8 @@ export async function resolveActiveHostedOrganization(
     await repairDubReferralPin(userId);
     return existing;
   }
-  if (await isFirebaseBoundUser(userId)) throw new AppError("UNAUTHENTICATED");
+  if (await needsInvitedWorkspace(userId))
+    throw new AppError("UNAUTHENTICATED");
   const created = await createActiveHostedOrganization(
     userId,
     createOrganization,
@@ -172,7 +173,7 @@ export async function resolveSignInHostedOrganization(
     return existing;
   }
 
-  if (await isFirebaseBoundUser(userId)) return null;
+  if (await needsInvitedWorkspace(userId)) return null;
   const hostedUser = await getHostedUser(userId);
   if (await AuthRepository.hasPendingInvitationForEmail(hostedUser.email)) {
     return null;

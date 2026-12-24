@@ -30,6 +30,8 @@ vi.mock("@/server/lib/scrape", () => ({ readSite }));
 vi.mock("@/server/lib/dataforseo/serp", () => ({ fetchLiveSerp: search }));
 vi.mock("@/server/lib/provider-access", () => ({ hasDataforseoAccess }));
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   getRequiredEnvValue: vi.fn(),
   getOptionalEnvValue: vi.fn(),
 }));
@@ -340,8 +342,8 @@ describe("researchWebsite", () => {
   it("bills Context reads of a site that stays unreadable", async () => {
     listSections.mockResolvedValue([]);
     readSite.mockImplementation(
-      async (_site, _pages, usage: { contextCredits: number }) => {
-        usage.contextCredits += 1;
+      async (_site, _pages, reads: { usage: { contextCredits: number } }) => {
+        reads.usage.contextCredits += 1;
         return { pages: [] };
       },
     );

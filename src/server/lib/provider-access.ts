@@ -4,6 +4,10 @@ import {
   integrationStatus,
 } from "@every-app/sdk/server";
 import { isEveryAppAuthMode } from "@/lib/auth-mode";
+import {
+  usesOwnerServices,
+  type Workspace,
+} from "@/server/auth/owner-services";
 import { AppError } from "@/server/lib/errors";
 import { gatewayCallFor } from "@/server/lib/gateway-attribution";
 import { DATAFORSEO_NOT_SET_UP_MESSAGE } from "@/shared/gateway-setup-messages";
@@ -87,7 +91,10 @@ export async function getDataforseoFetch(): Promise<typeof fetch> {
 }
 
 /** A fetch that reaches Context.dev authenticated, or null without a key. */
-export async function getContextFetch(): Promise<typeof fetch | null> {
+export async function getContextFetch(
+  workspace: Workspace,
+): Promise<typeof fetch | null> {
+  if (!(await usesOwnerServices(workspace))) return null;
   if (await isBehindEveryAppGateway()) return gatewayFetch("context");
   const apiKey = await getOptionalEnvValue("CONTEXT_API_KEY");
   return apiKey ? withAuthorization(`Bearer ${apiKey}`) : null;
@@ -104,7 +111,9 @@ const KEY_ENV: Record<SeoPilotProvider, string> = {
  */
 export async function hasProviderAccess(
   provider: SeoPilotProvider,
+  workspace: Workspace,
 ): Promise<boolean> {
+  if (!(await usesOwnerServices(workspace))) return false;
   if (await isBehindEveryAppGateway()) {
     const status = await integrationStatus({
       env: await gatewayEnv(),
@@ -115,6 +124,6 @@ export async function hasProviderAccess(
   return Boolean(await getOptionalEnvValue(KEY_ENV[provider]));
 }
 
-export function hasDataforseoAccess(): Promise<boolean> {
-  return hasProviderAccess("dataforseo");
+export function hasDataforseoAccess(workspace: Workspace): Promise<boolean> {
+  return hasProviderAccess("dataforseo", workspace);
 }

@@ -1,3 +1,4 @@
+import type { Workspace } from "@/server/auth/owner-services";
 import { hasDataforseoAccess } from "@/server/lib/provider-access";
 import {
   aiEngineIsOwn,
@@ -22,10 +23,12 @@ const DATAFORSEO_ENGINES = aiEngineSchema.options.filter(
   (engine) => !aiEngineIsOwn(engine),
 );
 
-export async function loadAiProviders(): Promise<AiProviders> {
+export async function loadAiProviders(
+  workspace: Workspace,
+): Promise<AiProviders> {
   const [dataforseo, ownEngine] = await Promise.all([
-    hasDataforseoAccess(),
-    ownAiEngineView(),
+    hasDataforseoAccess(workspace),
+    ownAiEngineView(workspace),
   ]);
   return { dataforseo, ownEngine };
 }
@@ -42,19 +45,24 @@ export function offeredAiEngines(providers: AiProviders): AiEngine[] {
 }
 
 /** ChatGPT with a DataForSEO key, else the own AI engine when it is set up. */
-export async function defaultAiEngine(): Promise<AiEngine> {
-  if (await hasDataforseoAccess()) return "chatgpt";
-  return (await ownAiEngineView()).connected ? "own_ai" : "chatgpt";
+export async function defaultAiEngine(workspace: Workspace): Promise<AiEngine> {
+  if (await hasDataforseoAccess(workspace)) return "chatgpt";
+  return (await ownAiEngineView(workspace)).connected ? "own_ai" : "chatgpt";
 }
 
 /**
  * Splits engines into those whose provider can answer now and the rest. A
  * provider is only asked when one of its engines is in the list.
  */
-export async function splitReadyAiEngines(engines: AiEngine[]) {
+export async function splitReadyAiEngines(
+  engines: AiEngine[],
+  workspace: Workspace,
+) {
   const [dataforseo, ownEngine] = await Promise.all([
-    engines.some((e) => !aiEngineIsOwn(e)) ? hasDataforseoAccess() : false,
-    engines.some(aiEngineIsOwn) ? ownAiEngineView() : null,
+    engines.some((e) => !aiEngineIsOwn(e))
+      ? hasDataforseoAccess(workspace)
+      : false,
+    engines.some(aiEngineIsOwn) ? ownAiEngineView(workspace) : null,
   ]);
   const ready = (engine: AiEngine) =>
     aiEngineIsOwn(engine) ? Boolean(ownEngine?.available) : dataforseo;
@@ -68,8 +76,12 @@ export async function splitReadyAiEngines(engines: AiEngine[]) {
 /** The engines that can answer now. Throws when none of them can. */
 export async function requireReadyAiEngines(
   engines: AiEngine[],
+  workspace: Workspace,
 ): Promise<AiEngine[]> {
-  const { ready, ownEngineReason } = await splitReadyAiEngines(engines);
+  const { ready, ownEngineReason } = await splitReadyAiEngines(
+    engines,
+    workspace,
+  );
   if (ready.length || !engines.length) return ready;
   throw new AiVisibilityError(
     "PROVIDER_NOT_CONFIGURED",

@@ -67,6 +67,10 @@ import {
 } from "@/server/lib/dataforseo/ai-tracking-billing";
 import { inDataforseoSlot } from "@/server/lib/dataforseo/request-slots";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
+import {
+  OWNER_SERVICES_MESSAGE,
+  usesOwnerServices,
+} from "@/server/auth/owner-services";
 import { AppError } from "@/server/lib/errors";
 
 export { mapDataforseoPathToCreditFeature };
@@ -370,6 +374,8 @@ async function meterDataforseoCalls<T>(
   const isHostedMode = await isHostedServerAuthMode();
 
   if (!isHostedMode) {
+    if (!(await usesOwnerServices(customer)))
+      throw new AppError("DATAFORSEO_AUTH_FAILED", OWNER_SERVICES_MESSAGE);
     return Promise.allSettled(
       executes.map(async (execute) => (await execute()).data),
     );

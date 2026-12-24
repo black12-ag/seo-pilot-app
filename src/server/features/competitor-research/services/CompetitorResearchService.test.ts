@@ -190,7 +190,7 @@ describe("CompetitorResearchService migrated SQLite", () => {
       ),
     ).toEqual({ kind: "prepared" });
     modelSettings.defaultId = "model-b";
-    const changed = await competitorExecutionConfiguration();
+    const changed = await competitorExecutionConfiguration({ projectId });
     expect(changed.modelConfigurationHash).not.toBe(
       (
         await repository.getRun(
@@ -217,10 +217,11 @@ describe("CompetitorResearchService migrated SQLite", () => {
 
   it("uses the configured explicit model even if the default changes", async () => {
     modelSettings.override = "configured-model";
-    const first = await competitorExecutionConfiguration();
+    const first = await competitorExecutionConfiguration({ projectId });
     modelSettings.defaultId = "model-b";
     expect(
-      (await competitorExecutionConfiguration()).modelConfigurationHash,
+      (await competitorExecutionConfiguration({ projectId }))
+        .modelConfigurationHash,
     ).toBe(first.modelConfigurationHash);
   });
 

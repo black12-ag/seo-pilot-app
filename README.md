@@ -30,13 +30,14 @@ SEO Pilot is free and open source. You run your own copy, with your own Google a
 
 2. **Or do it by hand.** Copy `deploy/standalone/.env.example` to `deploy/standalone/.env`, set `STORAGE_SECRET_KEY` to a long random value (`openssl rand -hex 32`) and `SEO_PILOT_IMAGE=ghcr.io/black12-ag/seo-pilot-app:latest`, then run `docker compose --project-name seo-pilot --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml up -d`. To build the image yourself instead, use `SEO_PILOT_IMAGE=seo-pilot-platform:local` and add `-f deploy/standalone/compose.build.yaml` and `--build`.
 
-3. **Create your account.** Open `http://localhost:3001/sign-in`. On a new install it takes you to create the first account, which becomes the administrator. After that, sign-ups are closed and others join by invitation. `http://localhost:3001/welcome` is the public home page.
+3. **Create your account.** Open `http://localhost:3001/sign-in`. On a new install it takes you to create the first account, which becomes the administrator. After that, others join by invitation, or [open sign-up to anyone](docs/ACCOUNTS_AND_EMAIL.md). `http://localhost:3001/welcome` is the public home page.
 
 4. **Connect Google.** Set up your own free Google login for [Search Console](docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md) and [Analytics](docs/SELF_HOSTING_GOOGLE_ANALYTICS.md), then add your sites (see [Link your accounts](#link-your-accounts)).
 
 5. **Optional extras:**
    - [Publish it on your own domain](docs/PUBLISH_ON_YOUR_DOMAIN.md) with HTTPS
    - [Add "Continue with Google"](docs/GOOGLE_SIGN_IN.md) to the sign-in page
+   - [Open sign-up, "Forgot password" and email confirmation](docs/ACCOUNTS_AND_EMAIL.md)
    - [Run AI on your own `agy`, `claude` or `codex` login](docs/AI_ENGINE.md), or on an OpenRouter key
    - Page speed in audits with a free `PAGESPEED_API_KEY` (see [the self-hosting guide](docs/SELF_HOSTING_SEO_PILOT.md))
    - [Free backlinks from Common Crawl](docs/FREE_BACKLINKS.md): which sites link to you and your competitors, refreshed monthly

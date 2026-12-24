@@ -1,3 +1,4 @@
+import { usesOwnerServices } from "@/server/auth/owner-services";
 import { Parser } from "htmlparser2";
 import { z } from "zod";
 import { getOptionalEnvValue } from "@/server/lib/runtime-env";
@@ -189,7 +190,8 @@ async function mapsKey() {
  * gets its own: a report covering several locations would otherwise share one
  * grant sized to all of them, and its zooms would hold every map far out.
  */
-export async function createReportMapGrants(html: string) {
+export async function createReportMapGrants(html: string, projectId: string) {
+  if (!(await usesOwnerServices({ projectId }))) return [];
   const apiKey = await mapsKey();
   if (!apiKey) return [];
   const expiresAt = Math.floor(Date.now() / 1000) + GRANT_TTL_SECONDS;

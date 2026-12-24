@@ -7,6 +7,12 @@ import {
 import { wrapLanguageModel } from "ai";
 import { isEveryAppAuthMode } from "@/lib/auth-mode";
 import {
+  isSignUpOpen,
+  OWNER_SERVICES_MESSAGE,
+  usesOwnerServices,
+  type Workspace,
+} from "@/server/auth/owner-services";
+import {
   fetchAiEngineStatus,
   getAiEngineConnection,
   getAiEngineSetupProblem,
@@ -87,7 +93,10 @@ export function getOpenRouterAccess(env: object): OpenRouterAccess | null {
  */
 export async function resolveAiRoute(
   env: object,
+  workspace: Workspace,
 ): Promise<{ access: AiAccess | null; message: string | null }> {
+  if (!(await usesOwnerServices(workspace)))
+    return { access: null, message: OWNER_SERVICES_MESSAGE };
   const setupProblem = getAiEngineSetupProblem(env);
   if (setupProblem) return { access: null, message: setupProblem };
   const apiAccess = getOpenRouterAccess(env);
@@ -123,24 +132,29 @@ export async function resolveAiRoute(
   };
 }
 
-export async function resolveAiAccess(): Promise<AiAccess | null> {
-  return (await resolveAiRoute((await getWorkersEnv()) ?? {})).access;
+export async function resolveAiAccess(
+  workspace: Workspace,
+): Promise<AiAccess | null> {
+  return (await resolveAiRoute((await getWorkersEnv()) ?? {}, workspace))
+    .access;
 }
 
 /** For server code: the access, or the reason there is none. */
-export async function requireAiAccess(): Promise<AiAccess> {
-  const route = await resolveAiRoute((await getWorkersEnv()) ?? {});
+export async function requireAiAccess(workspace: Workspace): Promise<AiAccess> {
+  const route = await resolveAiRoute((await getWorkersEnv()) ?? {}, workspace);
   if (!route.access) throw new Error(route.message ?? NO_AI_MESSAGE);
   return route.access;
 }
 
 /**
  * SAM's model, from its Durable Object env. Sync: Think's getModel() is. With
- * the engine service set up, each call looks up the current choice.
+ * the engine service set up, or with open sign-up, each call asks `resolve`
+ * for its route.
  */
 export function buildSamChatModel(
   env: object,
   reasoningEffort: "max" | "low",
+  resolve: () => ReturnType<typeof resolveAiRoute>,
 ): LanguageModelV3 {
   const build = (access: AiAccess) =>
     buildChatAgentModel(
@@ -148,7 +162,11 @@ export function buildSamChatModel(
       getEnvValueSync(env, "OPENROUTER_MODEL"),
       reasoningEffort,
     );
-  if (!getAiEngineConnection(env) && !getAiEngineSetupProblem(env)) {
+  if (
+    !getAiEngineConnection(env) &&
+    !getAiEngineSetupProblem(env) &&
+    !isSignUpOpen(env)
+  ) {
     const access = getOpenRouterAccess(env);
     if (!access) {
       throw new Error("OPENROUTER_API_KEY is required for the SAM agent");
@@ -156,7 +174,7 @@ export function buildSamChatModel(
     return build(access);
   }
   const pick = async () => {
-    const route = await resolveAiRoute(env);
+    const route = await resolve();
     if (!route.access) throw new Error(route.message ?? NO_AI_MESSAGE);
     return build(route.access);
   };

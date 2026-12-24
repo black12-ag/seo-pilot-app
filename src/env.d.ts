@@ -36,6 +36,13 @@ declare namespace Cloudflare {
       | "everyapp";
     BYPASS_EMAIL_VERIFICATION?: string;
 
+    // AUTH_MODE=password: "open" lets anyone create an account; otherwise
+    // people join by invitation. See docs/ACCOUNTS_AND_EMAIL.md.
+    SIGN_UP_MODE?: string;
+    // AUTH_MODE=password: both are needed to email account links.
+    RESEND_API_KEY?: string;
+    EMAIL_FROM?: string;
+
     // AUTH_MODE=everyapp: SEO Pilot behind an Every App gateway. The deploy
     // (`everyapp deploy`) sets the identity keys, the app id the tokens
     // must name, and the binding through which the gateway calls DataForSEO

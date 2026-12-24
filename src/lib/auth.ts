@@ -19,6 +19,8 @@ import { CURRENT_TERMS_VERSION } from "@/shared/terms";
 import { getAuthMode, isHostedAuthMode, usesBetterAuth } from "@/lib/auth-mode";
 import * as firebaseAuth from "@/lib/auth-firebase";
 import { createApiKeyPlugin } from "@/lib/auth-api-key";
+import { hostedAccountEmail, standaloneAccountEmail } from "@/lib/auth-email";
+import { authLogger } from "@/lib/auth-logger";
 import { getActiveOrganizationId } from "@/lib/auth-session";
 import { createBaseAuthConfig } from "@/lib/auth-config";
 import {
@@ -49,11 +51,7 @@ import {
   requestPrivacyChoices,
 } from "@/shared/privacy-choices";
 import { markMcpConnected } from "@/server/features/activation/mcpActivation";
-import {
-  sendHostedPasswordResetEmail,
-  sendHostedVerificationEmail,
-  upsertHostedSignupContact,
-} from "@/server/email/loops";
+import { upsertHostedSignupContact } from "@/server/email/loops";
 
 const createdApiKeySchema = z.object({
   referenceId: z.string(),
@@ -69,13 +67,16 @@ function createAuth() {
   const baseUrl = usesBetterAuth(env.AUTH_MODE)
     ? getHostedBaseUrl()
     : "http://localhost";
-  // Password mode (self-hosted accounts: the Docker standalone edition and the
-  // Cloudflare self-host) has no email transport: accounts come from the
-  // first visit, invitation links, or the operator's commands
-  // (src/server/standalone/admin.ts), so nothing is ever verified by email.
+  // Password mode: self-hosted accounts (the Docker standalone edition and the
+  // Cloudflare self-host), created by the first visit, invitation links, the
+  // operator's commands (src/server/standalone/admin.ts) or, when the operator
+  // opens sign-up, by anyone.
   const standalone = getAuthMode(env.AUTH_MODE) === "password";
-  const bypassEmail =
-    standalone || Reflect.get(env, "BYPASS_EMAIL_VERIFICATION") === "true";
+  const accountEmail = standalone
+    ? standaloneAccountEmail(baseUrl)
+    : hostedAccountEmail(
+        Reflect.get(env, "BYPASS_EMAIL_VERIFICATION") === "true",
+      );
   const baseAuthConfig = createBaseAuthConfig(
     usesBetterAuth(env.AUTH_MODE)
       ? {
@@ -165,29 +166,7 @@ function createAuth() {
   const auth = betterAuth({
     baseURL: baseUrl,
     secret: getHostedSecret(),
-    logger: {
-      log: (level, message, ...args: unknown[]) => {
-        // The api-key plugin logs every verification failure at error level — a
-        // stale key or a throttled caller included. The /mcp handler already logs
-        // the response it returns at the right level (debug for 401, warn for 429),
-        // so drop the duplicate.
-        if (message.startsWith("Failed to validate API key")) return;
-        // "Failed to parse state" is user/browser behavior: a replayed OAuth
-        // callback URL (back button, restored tab), or a consent screen left
-        // open past the state's lifetime. The request already redirects the
-        // user to an error page; nothing here is on-call actionable.
-        const effectiveLevel =
-          level === "error" && message === "Failed to parse state"
-            ? "warn"
-            : level;
-        // Also drops Better Auth's ISO-timestamp prefix, which makes every log
-        // line fingerprint as its own error group in observability.
-        console[effectiveLevel === "debug" ? "log" : effectiveLevel](
-          `[better-auth] ${message}`,
-          ...args,
-        );
-      },
-    },
+    logger: authLogger,
     ...baseAuthConfig,
     // Standalone reads every session from the database so an operator
     // password reset revokes it at once; hosted keeps the signed-cookie cache
@@ -202,34 +181,11 @@ function createAuth() {
     ...(standalone ? { rateLimit: { enabled: true } } : {}),
     emailAndPassword: {
       ...baseAuthConfig.emailAndPassword,
-      requireEmailVerification: !bypassEmail,
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
-      // Standalone: the operator's create-user call must not mint a session
-      // for anyone, and there is no email to carry a reset link.
-      ...(standalone
-        ? { autoSignIn: false }
-        : {
-            sendResetPassword: async ({ user, url }) => {
-              await sendHostedPasswordResetEmail({
-                email: user.email,
-                resetUrl: url,
-              });
-            },
-          }),
+      ...accountEmail.emailAndPassword,
     },
-    emailVerification: bypassEmail
-      ? undefined
-      : {
-          sendOnSignUp: true,
-          autoSignInAfterVerification: true,
-          sendVerificationEmail: async ({ user, url }) => {
-            await sendHostedVerificationEmail({
-              email: user.email,
-              confirmationUrl: url,
-            });
-          },
-        },
+    emailVerification: accountEmail.emailVerification,
     socialProviders: getSocialProviders(env),
     ...getSocialRedirectConfig(baseUrl),
     database,
@@ -258,7 +214,7 @@ function createAuth() {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (standalone) await firebaseAuth.guardFirebaseSession(ctx);
-        // Standalone closes registration (src/server/standalone/sign-up.ts).
+        // Standalone limits registration (src/server/standalone/sign-up.ts).
         if (standalone && ctx.path === "/sign-up/email")
           return assertStandaloneSignUpOpen(ctx.headers, ctx.body);
 
@@ -313,15 +269,17 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          // Every standalone user-creation path enforces invitation access;
+          // Every standalone user-creation path enforces who may register;
           // hosted signup separately rejects disposable email addresses.
           before: async (user, ctx) => {
-            if (standalone) await assertStandaloneUserCreation(user, ctx);
+            const emailConfirmed =
+              standalone && (await assertStandaloneUserCreation(user, ctx));
             if (!isHostedAuthMode(env.AUTH_MODE)) {
               const acceptedAt = new Date();
               return {
                 data: {
                   ...user,
+                  ...(emailConfirmed ? { emailVerified: true } : {}),
                   termsAcceptedVersion: CURRENT_TERMS_VERSION,
                   termsAcceptedAt: acceptedAt,
                 },

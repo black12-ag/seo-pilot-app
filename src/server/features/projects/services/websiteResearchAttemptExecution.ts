@@ -20,8 +20,8 @@ import { WEBSITE_UNREADABLE_MESSAGE } from "@/types/schemas/projectWebsite";
 
 const MODEL_NOT_CONFIGURED = "model_not_configured";
 
-async function modelDescriptor() {
-  const access = await resolveAiAccess();
+async function modelDescriptor(customer: { organizationId: string }) {
+  const access = await resolveAiAccess(customer);
   const model = access
     ? buildChatAgentModel(
         access,
@@ -119,7 +119,7 @@ export async function executeWebsiteResearchAttempt(
   };
   try {
     // Nothing is called without a key, so this must not read as an unknown charge.
-    if (!(await resolveAiAccess()))
+    if (!(await resolveAiAccess(customer)))
       throw new AppError("VALIDATION_ERROR", MODEL_NOT_CONFIGURED);
     const current = await competitors.getSnapshot(scope.actor, row.projectId);
     if (
@@ -129,7 +129,7 @@ export async function executeWebsiteResearchAttempt(
     )
       throw new AppError("CONFLICT");
     if (!current.savedDomains.length) {
-      const descriptor = await modelDescriptor();
+      const descriptor = await modelDescriptor(customer);
       await ensureAuthorized();
       const admitted = await competitors.admitSetup(scope, {
         id: crypto.randomUUID(),

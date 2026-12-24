@@ -37,7 +37,8 @@ docker compose --project-name seo-pilot --env-file deploy/standalone/.env -f dep
 ```
 
 Open `http://localhost:3001/welcome`, then **Open workspace**. The first visitor
-creates the administrator account; later teammates join through invitations.
+creates the administrator account; later teammates join through invitations,
+unless you [open sign-up](./ACCOUNTS_AND_EMAIL.md).
 Create that account before exposing the installation publicly. The Compose port
 binds to loopback by default. Public hosting requires HTTPS and the matching
 `BETTER_AUTH_URL`.

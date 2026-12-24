@@ -1,4 +1,5 @@
 import { checkUsageCreditsDepleted } from "@/server/billing/subscription";
+import type { Workspace } from "@/server/auth/owner-services";
 import { hasDataforseoAccess } from "@/server/lib/provider-access";
 import {
   aiAccessKind,
@@ -31,13 +32,13 @@ export const competitorLimits = {
   maxRunDurationMs: 240000,
 } as const;
 
-export async function competitorExecutionConfiguration() {
+export async function competitorExecutionConfiguration(workspace: Workspace) {
   const durableAuthority = await usesBetterAuthServer();
   const [search, modelName] = await Promise.all([
-    durableAuthority ? hasDataforseoAccess() : Promise.resolve(false),
+    durableAuthority ? hasDataforseoAccess(workspace) : Promise.resolve(false),
     getOptionalEnvValue("OPENROUTER_MODEL"),
   ]);
-  const access = durableAuthority ? await resolveAiAccess() : null;
+  const access = durableAuthority ? await resolveAiAccess(workspace) : null;
   const modelConfigured = Boolean(access);
   const backendId = aiBackendId(access);
   const modelConfigurationHash = await sha256Hex(
@@ -69,7 +70,7 @@ export async function competitorCapability(
     modelConfigured,
     backendId,
     modelConfigurationHash,
-  } = await competitorExecutionConfiguration();
+  } = await competitorExecutionConfiguration(actor);
   const blockedReasons: Array<
     | "unsupported_background_authority"
     | "project_domain_missing"

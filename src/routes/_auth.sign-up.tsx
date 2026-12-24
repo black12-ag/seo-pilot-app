@@ -1,5 +1,4 @@
-import { GoogleSignInButton } from "@/client/features/auth/GoogleSignInButton";
-import { useFirebaseAuth } from "@/client/features/auth/useFirebaseAuth";
+import { FirebaseSignIn } from "@/client/features/auth/FirebaseSignIn";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -79,26 +78,31 @@ function SignUpPage() {
     const value = search[name];
     if (value) onboardingSearch.set(name, value);
   }
+  // The standalone Docker edition: the server accepts a sign-up for the first
+  // account, an invited address or, when the operator opens it, anyone
+  // (src/server/standalone/sign-up.ts). It has no onboarding page.
+  const standalone = isBetterAuthMode && !isHostedMode;
   const postSignupRedirect =
-    redirectTo !== "/"
+    standalone || redirectTo !== "/"
       ? redirectTo
       : onboardingSearch.size > 0
         ? `/onboarding?${onboardingSearch.toString()}`
         : "/onboarding";
   const [showEmailForm, setShowEmailForm] = useState(false);
   const google = useGoogleAuth({ redirectTo, postSignupRedirect });
-  // The standalone Docker edition: no Google, no email verification, and the
-  // server accepts a sign-up only for the first account or an invited address
-  // (src/server/standalone/sign-up.ts).
-  const standalone = isBetterAuthMode && !isHostedMode;
   const invited = redirectTo.startsWith("/accept-invitation/");
   const signUpStatus = useQuery({
     ...signUpStatusQueryOptions(),
     enabled: standalone,
   });
   const firstAccount = signUpStatus.data?.firstAccount === true;
-  const firebase = useFirebaseAuth(redirectTo);
-  const emailFormVisible = showEmailForm || standalone;
+  const signUpOpen = signUpStatus.data?.signUpOpen === true;
+  const accountEmail = signUpStatus.data?.accountEmail === true;
+  // A stranger's email address has to be confirmed, so without email they can
+  // join only with Google.
+  const googleOnly =
+    standalone && signUpOpen && !accountEmail && !firstAccount && !invited;
+  const emailFormVisible = (showEmailForm || standalone) && !googleOnly;
 
   // Turnstile is active only in hosted mode with a configured site key.
   const isTurnstileEnabled = isHostedMode && Boolean(TURNSTILE_SITE_KEY);
@@ -163,7 +167,7 @@ function SignUpPage() {
         captureClientEvent("auth:sign_up_success", {
           redirect_to: redirectTo,
         });
-        if (standalone) {
+        if (standalone && (firstAccount || !accountEmail)) {
           // Nothing to verify here, and autoSignIn is off so the operator's
           // create-user never mints a session: sign in explicitly, and the
           // layout sends the new session to redirectTo.
@@ -201,8 +205,8 @@ function SignUpPage() {
     },
   });
 
-  if (standalone && !firstAccount && !invited) {
-    if (signUpStatus.isPending) return <PageLoading />;
+  if (standalone && signUpStatus.isPending) return <PageLoading />;
+  if (standalone && !firstAccount && !invited && !signUpOpen) {
     return (
       <AuthPageCard
         title="Registration is closed"
@@ -232,7 +236,9 @@ function SignUpPage() {
           ? "This installation has no accounts yet. The first one becomes the administrator."
           : invited
             ? "Use the email address that received the invitation."
-            : undefined
+            : signUpOpen
+              ? "You get your own private workspace with the free SEO tools."
+              : undefined
       }
       footer={
         standalone ? (
@@ -278,21 +284,11 @@ function SignUpPage() {
       }
     >
       {signUpStatus.data?.googleSignIn === true && !firstAccount ? (
-        <>
-          <GoogleSignInButton
-            isBusy={firebase.isStarting}
-            onClick={() => {
-              void firebase.start();
-            }}
-          />
-          {firebase.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {firebase.error}
-            </p>
-          ) : null}
-        </>
+        <FirebaseSignIn redirectTo={redirectTo} />
       ) : null}
-      {!emailFormVisible ? (
+      {googleOnly ? (
+        <TermsAgreementNotice action="By continuing" />
+      ) : !emailFormVisible ? (
         <>
           <AuthMethodChooser
             googleLabel="Continue with Google"

@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { getDatabaseProvider } from "@/db/provider";
 import { runBatch } from "@/db/runBatch";
 import {
+  account,
   firebaseIdentities,
   firebaseSessionProofs,
   invitation,
@@ -38,7 +39,7 @@ async function isBound(userId: string) {
 
 async function findUserByEmail(email: string) {
   const [record] = await db
-    .select({ id: user.id })
+    .select({ id: user.id, emailVerified: user.emailVerified })
     .from(user)
     .where(eq(sql`lower(${user.email})`, email.toLowerCase()))
     .limit(1);
@@ -95,7 +96,34 @@ async function provisionInvited(identity: VerifiedFirebaseIdentity) {
   return findIdentity(identity.firebaseProjectId, identity.firebaseUid);
 }
 
-async function link(userId: string, identity: VerifiedFirebaseIdentity) {
+/** A new account for someone nobody invited. */
+async function provision(identity: VerifiedFirebaseIdentity) {
+  const userId = crypto.randomUUID();
+  const now = new Date();
+  await runBatch((tx) => [
+    tx.insert(user).values({
+      id: userId,
+      name: identity.name,
+      email: identity.email,
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    }),
+    tx.insert(firebaseIdentities).values({
+      firebaseProjectId: identity.firebaseProjectId,
+      firebaseUid: identity.firebaseUid,
+      userId,
+      createdAtMs: now.getTime(),
+    }),
+  ]);
+}
+
+/** `takeOver` also ends the account's password and every session it opened. */
+async function link(
+  userId: string,
+  identity: VerifiedFirebaseIdentity,
+  { takeOver = false } = {},
+) {
   await runBatch((tx) => [
     tx
       .update(user)
@@ -107,6 +135,23 @@ async function link(userId: string, identity: VerifiedFirebaseIdentity) {
       userId: sql`(select ${user.id} from ${user} where ${user.id} = ${userId} and lower(${user.email}) = ${identity.email})`,
       createdAtMs: Date.now(),
     }),
+    ...(takeOver
+      ? [
+          tx.delete(session).where(eq(session.userId, userId)),
+          tx
+            .delete(account)
+            .where(
+              and(
+                eq(account.userId, userId),
+                eq(account.providerId, "credential"),
+              ),
+            ),
+          tx
+            .update(user)
+            .set({ emailVerified: true })
+            .where(eq(user.id, userId)),
+        ]
+      : []),
   ]);
 }
 
@@ -150,6 +195,7 @@ export const FirebaseIdentityRepository = {
   isBound,
   findUserByEmail,
   provisionInvited,
+  provision,
   link,
   insertProof,
   getProof,

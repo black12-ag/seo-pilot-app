@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Workspace } from "@/server/auth/owner-services";
 import { SkillService } from "@/server/features/skills/services/SkillService";
 import { SkillScheduleService } from "@/server/features/skills/services/SkillScheduleService";
 import { AppError } from "@/server/lib/errors";
@@ -36,9 +37,11 @@ async function asResult<T>(
 }
 
 /** Whether scheduled skills can run now: SAM's own gate. */
-async function aiStatus(): Promise<{ ready: boolean; message: string | null }> {
+async function aiStatus(
+  workspace: Workspace,
+): Promise<{ ready: boolean; message: string | null }> {
   if (await isHostedServerAuthMode()) return { ready: true, message: null };
-  const route = await resolveAiRoute((await getWorkersEnv()) ?? {});
+  const route = await resolveAiRoute((await getWorkersEnv()) ?? {}, workspace);
   return { ready: Boolean(route.access), message: route.message };
 }
 
@@ -49,7 +52,7 @@ export const listSkills = createServerFn({ method: "POST" })
     const [skills, schedules, ai] = await Promise.all([
       SkillService.listSkills(context.organizationId),
       SkillScheduleService.listSchedules(context.projectId),
-      aiStatus(),
+      aiStatus(context),
     ]);
     return { skills, schedules, ai };
   });

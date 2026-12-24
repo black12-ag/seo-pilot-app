@@ -197,6 +197,7 @@ async function finishClassification(input: {
     try {
       const response = await classifyCompetitorCandidates(request, {
         signal: signal(run.deadlineAtMs, 60_000),
+        workspace: run,
       });
       if (response.status !== "succeeded")
         return terminal(runId, "unknown", "operation_outcome_unknown");
@@ -320,7 +321,7 @@ export async function runCompetitorOperations(
     snapshot.snapshot.contextHash !== run.contextHash
   )
     return terminal(runId, "blocked", "sponsor_changed");
-  const capability = await competitorExecutionConfiguration();
+  const capability = await competitorExecutionConfiguration(run);
   if (
     !capability.search ||
     !capability.modelConfigured ||

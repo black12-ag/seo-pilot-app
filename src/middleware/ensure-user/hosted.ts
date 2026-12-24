@@ -1,4 +1,4 @@
-import { isFirebaseBoundUser } from "@/server/auth/firebase-identity";
+import { needsInvitedWorkspace } from "@/server/auth/firebase-identity";
 import { getAuth, hasBetterAuthConfig } from "@/lib/auth";
 import { getActiveOrganizationId } from "@/lib/auth-session";
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
@@ -49,7 +49,7 @@ export async function resolveHostedContext(
     }
   }
 
-  if (await isFirebaseBoundUser(session.user.id)) {
+  if (await needsInvitedWorkspace(session.user.id)) {
     const membership = await AuthRepository.findNewestMembershipForUser(
       session.user.id,
     );

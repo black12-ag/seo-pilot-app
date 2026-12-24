@@ -1,5 +1,4 @@
-import { GoogleSignInButton } from "@/client/features/auth/GoogleSignInButton";
-import { useFirebaseAuth } from "@/client/features/auth/useFirebaseAuth";
+import { FirebaseSignIn } from "@/client/features/auth/FirebaseSignIn";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -52,10 +51,9 @@ function SignInPage() {
   const { redirectTo, oauthQuery, isHostedMode, isBetterAuthMode } =
     useAuthPageState(search.redirect);
   const [showEmailForm, setShowEmailForm] = useState(false);
-  // The standalone Docker edition has accounts but no Google sign-in and no
-  // emailed password reset: go straight to the email form. Accounts come from
-  // invitations, and a fresh installation has nobody to sign in, so its first
-  // visitor is sent to create the admin account instead.
+  // The standalone Docker edition goes straight to the email form. A fresh
+  // installation has nobody to sign in, so its first visitor is sent to create
+  // the admin account instead.
   const emailOnly = isBetterAuthMode && !isHostedMode;
   const emailFormVisible = showEmailForm || emailOnly;
   const google = useGoogleAuth({ redirectTo });
@@ -64,7 +62,6 @@ function SignInPage() {
     enabled: emailOnly,
   });
   const firstAccount = signUpStatus.data?.firstAccount === true;
-  const firebase = useFirebaseAuth(redirectTo);
   useEffect(() => {
     if (!firstAccount) return;
     void navigate({
@@ -138,20 +135,23 @@ function SignInPage() {
     <AuthPageCard
       title="Sign in"
       footer={
-        emailOnly ? (
+        emailOnly && signUpStatus.isPending ? null : emailOnly &&
+          signUpStatus.data?.accountEmail !== true ? (
           <p className="text-sm text-foreground/50">
-            Need an account? Ask an administrator for an invitation. Forgot your
-            password? Ask your server administrator to reset it.
+            {signUpStatus.data?.signUpOpen
+              ? "New here? Continue with Google to create an account. "
+              : "Need an account? Ask an administrator for an invitation. "}
+            Forgot your password? Ask your server administrator to reset it.
           </p>
-        ) : isHostedMode ? (
+        ) : isBetterAuthMode ? (
           <div
             className={
-              showEmailForm
+              emailFormVisible
                 ? "flex w-full justify-between text-sm text-foreground/50"
                 : "w-full text-sm text-foreground/50"
             }
           >
-            {showEmailForm ? (
+            {emailFormVisible ? (
               <Link
                 to="/forgot-password"
                 search={getSignInSearch(redirectTo)}
@@ -160,31 +160,21 @@ function SignInPage() {
                 Forgot password?
               </Link>
             ) : null}
-            <Link
-              to="/sign-up"
-              search={getSignInSearch(redirectTo)}
-              className="text-foreground underline underline-offset-2 hover:text-foreground/80 transition-colors"
-            >
-              Create account
-            </Link>
+            {isHostedMode || signUpStatus.data?.signUpOpen ? (
+              <Link
+                to="/sign-up"
+                search={getSignInSearch(redirectTo)}
+                className="text-foreground underline underline-offset-2 hover:text-foreground/80 transition-colors"
+              >
+                Create account
+              </Link>
+            ) : null}
           </div>
         ) : null
       }
     >
       {signUpStatus.data?.googleSignIn === true ? (
-        <>
-          <GoogleSignInButton
-            isBusy={firebase.isStarting}
-            onClick={() => {
-              void firebase.start();
-            }}
-          />
-          {firebase.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {firebase.error}
-            </p>
-          ) : null}
-        </>
+        <FirebaseSignIn redirectTo={redirectTo} />
       ) : null}
       {!emailFormVisible ? (
         <>

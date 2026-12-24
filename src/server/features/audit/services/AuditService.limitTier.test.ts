@@ -10,6 +10,8 @@ const { isHostedMock, hasPaidPlanMock, getOrCreateCustomerMock } = vi.hoisted(
 
 vi.mock("cloudflare:workers", () => ({ env: {} }));
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   isHostedServerAuthMode: isHostedMock,
 }));
 vi.mock("@/server/billing/subscription", () => ({

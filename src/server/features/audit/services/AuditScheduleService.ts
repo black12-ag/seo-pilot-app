@@ -4,6 +4,7 @@ import {
   auditCalendarSchema,
 } from "@/shared/audit-schedule";
 import { AUDIT_LIMITS } from "./audit-capacity";
+import { usesOwnerServices } from "@/server/auth/owner-services";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import { sha256Hex } from "@/server/lib/audit/ids";
 import { isCrawlableUrl } from "@/server/lib/audit/url-policy";
@@ -51,7 +52,9 @@ function normalizedInput(value: AuditScheduleEstimateInput) {
 }
 async function reviewPageLimit(organizationId: string) {
   if (!(await isHostedServerAuthMode()))
-    return AUDIT_LIMITS.self_hosted.maxPagesPerAudit;
+    return AUDIT_LIMITS[
+      (await usesOwnerServices({ organizationId })) ? "self_hosted" : "free"
+    ].maxPagesPerAudit;
   // Review uses the local projection without network; dispatch still checks live entitlement.
   const billing =
     await AuditScheduleRepository.getBillingStatus(organizationId);

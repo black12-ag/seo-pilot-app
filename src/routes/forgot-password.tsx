@@ -9,7 +9,8 @@ import {
 } from "@/client/features/auth/AuthPage";
 import { getFormError } from "@/client/lib/forms";
 import { authClient } from "@/lib/auth-client";
-import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
+import { useAccountEmail } from "@/client/features/auth/signUpStatus";
+import { usesBetterAuthClient } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 
@@ -25,10 +26,10 @@ export const Route = createFileRoute("/forgot-password")({
 function ForgotPasswordPage() {
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
-  const isHostedMode = isHostedClientAuthMode();
-  // Self-hosted accounts have no email transport; the operator resets
-  // passwords with the admin command.
-  const isOperatorReset = !isHostedMode && usesBetterAuthClient();
+  const canEmail = useAccountEmail();
+  // Self-hosted accounts without email: the operator resets passwords with the
+  // admin command.
+  const isOperatorReset = canEmail === false && usesBetterAuthClient();
 
   const form = useAppForm({
     defaultValues: {
@@ -86,7 +87,7 @@ function ForgotPasswordPage() {
               helperText={
                 isSuccess
                   ? undefined
-                  : isHostedMode
+                  : canEmail !== false
                     ? "Enter your email and we'll send you a password reset link."
                     : isOperatorReset
                       ? "Ask your server administrator to reset your password."
@@ -121,7 +122,7 @@ function ForgotPasswordPage() {
                           type="email"
                           placeholder="Email address..."
                           autoComplete="email"
-                          disabled={!isHostedMode}
+                          disabled={!canEmail}
                           required
                         />
                       )}
@@ -137,7 +138,7 @@ function ForgotPasswordPage() {
                       variant="secondary"
                       className="w-full"
                       pending={isSubmitting}
-                      disabled={!isHostedMode}
+                      disabled={!canEmail}
                     >
                       {isSubmitting
                         ? "Sending reset link..."
