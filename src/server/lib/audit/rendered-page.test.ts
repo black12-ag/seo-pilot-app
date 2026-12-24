@@ -231,13 +231,15 @@ describe("rendering availability", () => {
   it("exists when a browser is bound or a Context key is set, whatever the auth mode", async () => {
     // A legacy Wrangler install runs cloudflare_access with no browser.
     vi.stubEnv("AUTH_MODE", "cloudflare_access");
-    expect(await isAuditRenderingAllowed()).toBe(false);
+    expect(await isAuditRenderingAllowed({ organizationId: "org" })).toBe(
+      false,
+    );
     vi.stubEnv("CONTEXT_API_KEY", "context-test-key");
-    expect(await isAuditRenderingAllowed()).toBe(true);
+    expect(await isAuditRenderingAllowed({ organizationId: "org" })).toBe(true);
     // An Alchemy preview runs local_noauth with a browser.
     vi.stubEnv("CONTEXT_API_KEY", "");
     vi.stubEnv("AUTH_MODE", "local_noauth");
     vi.stubEnv("AUDIT_BROWSER_RENDERING", "true");
-    expect(await isAuditRenderingAllowed()).toBe(true);
+    expect(await isAuditRenderingAllowed({ organizationId: "org" })).toBe(true);
   });
 });

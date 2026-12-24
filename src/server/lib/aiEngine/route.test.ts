@@ -27,6 +27,8 @@ function statusReply(engine: string, usable = true) {
   });
 }
 
+const workspace = { organizationId: "org" };
+
 beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
@@ -34,7 +36,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 it("uses the API key, with no service call, when the service isn't set up", async () => {
-  const route = await resolveAiRoute({ OPENROUTER_API_KEY: "key" });
+  const route = await resolveAiRoute({ OPENROUTER_API_KEY: "key" }, workspace);
   expect(route).toEqual({ access: { apiKey: "key" }, message: null });
   expect(fetchMock).not.toHaveBeenCalled();
 });
@@ -54,14 +56,17 @@ it.each([
     },
   ],
 ])("stops rather than spending the API key with %s", async (_name, env) => {
-  const route = await resolveAiRoute({ ...env, OPENROUTER_API_KEY: "key" });
+  const route = await resolveAiRoute(
+    { ...env, OPENROUTER_API_KEY: "key" },
+    workspace,
+  );
   expect(route.access).toBeNull();
   expect(route.message).toContain("AI_ENGINE_URL");
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
 it("names both routes when nothing is set up", async () => {
-  const route = await resolveAiRoute({});
+  const route = await resolveAiRoute({}, workspace);
   expect(route.access).toBeNull();
   expect(route.message).toContain("API key");
   expect(route.message).toContain("subscription");
@@ -69,23 +74,26 @@ it("names both routes when nothing is set up", async () => {
 
 it("follows the service when it says API key", async () => {
   fetchMock.mockResolvedValueOnce(statusReply("api"));
-  const route = await resolveAiRoute({
-    ...engineEnv,
-    OPENROUTER_API_KEY: "key",
-  });
+  const route = await resolveAiRoute(
+    {
+      ...engineEnv,
+      OPENROUTER_API_KEY: "key",
+    },
+    workspace,
+  );
   expect(route.access).toEqual({ apiKey: "key" });
 });
 
 it("explains API key mode with no key", async () => {
   fetchMock.mockResolvedValueOnce(statusReply("api"));
-  const route = await resolveAiRoute(engineEnv);
+  const route = await resolveAiRoute(engineEnv, workspace);
   expect(route.access).toBeNull();
   expect(route.message).toContain("OPENROUTER_API_KEY");
 });
 
 it("uses a subscription engine that passed its test, with no key at all", async () => {
   fetchMock.mockResolvedValueOnce(statusReply("agy"));
-  const route = await resolveAiRoute(engineEnv);
+  const route = await resolveAiRoute(engineEnv, workspace);
   expect(route.access && "subscription" in route.access).toBe(true);
   expect(aiBackendId(route.access)).toBe("subscription-agy");
   expect(aiAccessKind(route.access)).toBe("subscription");
@@ -93,20 +101,26 @@ it("uses a subscription engine that passed its test, with no key at all", async 
 
 it("doesn't fall back to the key when the engine is blocked", async () => {
   fetchMock.mockResolvedValueOnce(statusReply("agy", false));
-  const route = await resolveAiRoute({
-    ...engineEnv,
-    OPENROUTER_API_KEY: "key",
-  });
+  const route = await resolveAiRoute(
+    {
+      ...engineEnv,
+      OPENROUTER_API_KEY: "key",
+    },
+    workspace,
+  );
   expect(route.access).toBeNull();
   expect(route.message).toContain("Blocked");
 });
 
 it("doesn't fall back to the key when the service is down", async () => {
   fetchMock.mockRejectedValueOnce(new TypeError("connection refused"));
-  const route = await resolveAiRoute({
-    ...engineEnv,
-    OPENROUTER_API_KEY: "key",
-  });
+  const route = await resolveAiRoute(
+    {
+      ...engineEnv,
+      OPENROUTER_API_KEY: "key",
+    },
+    workspace,
+  );
   expect(route.access).toBeNull();
   expect(route.message).toContain("isn't reachable");
 });
@@ -118,7 +132,9 @@ it("refuses subscription mode on the hosted service", async () => {
     OPENROUTER_API_KEY: "key",
   };
   expect(getAiEngineConnection(hosted)).toBeNull();
-  expect((await resolveAiRoute(hosted)).access).toEqual({ apiKey: "key" });
+  expect((await resolveAiRoute(hosted, workspace)).access).toEqual({
+    apiKey: "key",
+  });
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
@@ -132,9 +148,9 @@ it.each(["ftp://engine.test", "http://user:pass@engine.test", "not a url"])(
 );
 
 it("switches SAM's engine between calls, with no restart", async () => {
-  const model = buildSamChatModel(
-    { ...engineEnv, OPENROUTER_API_KEY: "key" },
-    "low",
+  const env = { ...engineEnv, OPENROUTER_API_KEY: "key" };
+  const model = buildSamChatModel(env, "low", () =>
+    resolveAiRoute(env, workspace),
   );
   fetchMock.mockImplementation(async (input) => {
     const url = z.string().parse(input);
@@ -203,7 +219,7 @@ it("sends checks to the quick model and everything else to the main one", async 
       billing: "included_in_subscription",
     });
   });
-  const { access } = await resolveAiRoute(engineEnv);
+  const { access } = await resolveAiRoute(engineEnv, workspace);
   if (!access) throw new Error("no access");
   const check = buildChatAgentModel(access, undefined, "low");
   const draft = buildChatAgentModel(access, undefined, "low", "careful");

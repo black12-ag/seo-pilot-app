@@ -5,8 +5,7 @@ import { fetchLiveSerp } from "@/server/lib/dataforseo/serp";
 import { DataforseoChargedTaskError } from "@/server/lib/dataforseo/envelope";
 import { normalizeBacklinksTarget } from "@/server/lib/dataforseoBacklinksTarget";
 import { AppError } from "@/server/lib/errors";
-import { readSite } from "@/server/lib/scrape";
-import type { RenderUsage } from "@/shared/audit-rendering";
+import { readSite, type ContextReads } from "@/server/lib/scrape";
 import type { ReadWebsitePage } from "./websiteResearchEvidence";
 
 const SEARCH_RETRIES = 3;
@@ -23,7 +22,7 @@ function isSearchOutage(error: unknown): error is AppError {
 /** Fresh tool budget and captured pages for one model output attempt. */
 export function websiteResearchTools(input: {
   market: { locationCode: number; languageCode: string };
-  contextUsage: RenderUsage;
+  context: ContextReads;
   spend: ResearchSpend[];
   sources: Map<string, ReadWebsitePage>;
   state: SearchState;
@@ -140,7 +139,7 @@ export function websiteResearchTools(input: {
               await readSite(
                 candidate,
                 2,
-                input.contextUsage,
+                input.context,
                 input.ensureAuthorized,
               )
             ).pages;

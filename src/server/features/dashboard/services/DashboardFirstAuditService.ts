@@ -47,7 +47,7 @@ async function start(
       maxPages: 50,
       // Installs with no renderer (Docker without a Context key) crawl
       // without JavaScript instead of failing the first audit.
-      renderJavaScript: await isAuditRenderingAllowed(),
+      renderJavaScript: await isAuditRenderingAllowed(customer),
       lighthouseStrategy: "none",
       limitTier,
     });

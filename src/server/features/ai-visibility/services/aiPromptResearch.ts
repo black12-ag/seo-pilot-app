@@ -112,7 +112,7 @@ export async function researchAiPrompts(
   const keyword = normalizeAiSuggestion(input.keyword);
   if (!state.dataforseoConfigured)
     return suggestAiPrompts(input, state, customer);
-  const openRouter = await requireAiAccess();
+  const openRouter = await requireAiAccess(customer);
   // DataForSEO has ChatGPT prompt data only in US English.
   const loaded = await loadPrompts(
     {
@@ -171,7 +171,7 @@ async function suggestAiPrompts(
   state: Awaited<ReturnType<typeof getTracker>>,
   customer: BillingCustomerContext,
 ): Promise<AiPromptResearchResult> {
-  const engine = await resolveOwnAiEngine();
+  const engine = await resolveOwnAiEngine(customer);
   if (!engine.available)
     throw new AppError(
       "VALIDATION_ERROR",

@@ -118,7 +118,7 @@ async function handleSharedReportRequest(
   return reportDocumentResponse(html, {
     cacheControl: EDGE_CACHE_CONTROL,
     noindex: true,
-    mapGrants: await createReportMapGrants(html),
+    mapGrants: await createReportMapGrants(html, report.projectId),
   });
 }
 

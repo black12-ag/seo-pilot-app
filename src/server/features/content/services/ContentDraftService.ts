@@ -310,7 +310,7 @@ async function generate(
       ["usable", "partial"].includes(source.extractionStatus),
   );
   if (!sources.length) return { status: "blocked", reason: "no_sources" };
-  const access = await resolveAiAccess();
+  const access = await resolveAiAccess(actor);
   if (!access) return { status: "needs_setup" };
   if (
     (await isHostedServerAuthMode()) &&
@@ -379,6 +379,7 @@ async function getSetup(actor: ContentActor, raw: { projectId: string }) {
   await contentAccess(actor, input.projectId);
   const { access, message } = await resolveAiRoute(
     (await getWorkersEnv()) ?? {},
+    actor,
   );
   return {
     configured: Boolean(access),

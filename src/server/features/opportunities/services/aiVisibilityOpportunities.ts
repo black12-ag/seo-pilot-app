@@ -36,7 +36,7 @@ export async function readAiVisibility({
   const hasPrompts = configuration?.prompts.some((prompt) => !prompt.archived);
   if (!hasPrompts) {
     // Tracking can't run with no key, so it isn't a setup step to nag about.
-    if (!(await hasDataforseoAccess()))
+    if (!(await hasDataforseoAccess({ projectId })))
       return notChecked(
         "not_checked",
         "Optional: needs a DataForSEO key.",

@@ -27,6 +27,8 @@ vi.mock("@/server/lib/provider-access", async (importOriginal) => ({
   hasDataforseoAccess: mocks.hasAccess,
 }));
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   getOptionalEnvValue: vi.fn(async () => undefined),
   getRequiredEnvValue: vi.fn(async () => "test-api-key"),
   isHostedServerAuthMode: async () => false,

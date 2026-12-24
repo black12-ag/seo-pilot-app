@@ -31,6 +31,8 @@ const off = {
 };
 const offline = { ...off, connected: true };
 
+const workspace = { organizationId: "org" };
+
 beforeEach(() => {
   mocks.dataforseo.mockReset().mockResolvedValue(false);
   mocks.ownEngine.mockReset().mockResolvedValue(off);
@@ -58,8 +60,8 @@ describe("AI visibility providers", () => {
       ["own_ai"],
     );
     mocks.ownEngine.mockResolvedValue(offline);
-    expect(await defaultAiEngine()).toBe("own_ai");
-    expect(await splitReadyAiEngines(["own_ai"])).toMatchObject({
+    expect(await defaultAiEngine(workspace)).toBe("own_ai");
+    expect(await splitReadyAiEngines(["own_ai"], workspace)).toMatchObject({
       ready: [],
       skipped: ["own_ai"],
     });
@@ -67,33 +69,39 @@ describe("AI visibility providers", () => {
 
   it("collects each engine only through its own provider", async () => {
     mocks.ownEngine.mockResolvedValue(ready);
-    expect(await splitReadyAiEngines(["chatgpt", "own_ai"])).toMatchObject({
+    expect(
+      await splitReadyAiEngines(["chatgpt", "own_ai"], workspace),
+    ).toMatchObject({
       ready: ["own_ai"],
       skipped: ["chatgpt"],
     });
     mocks.dataforseo.mockResolvedValue(true);
     mocks.ownEngine.mockResolvedValue(off);
-    expect(await splitReadyAiEngines(["chatgpt", "own_ai"])).toMatchObject({
+    expect(
+      await splitReadyAiEngines(["chatgpt", "own_ai"], workspace),
+    ).toMatchObject({
       ready: ["chatgpt"],
       skipped: ["own_ai"],
     });
   });
 
   it("asks a provider only when one of its engines is chosen", async () => {
-    await splitReadyAiEngines(["chatgpt"]);
+    await splitReadyAiEngines(["chatgpt"], workspace);
     expect(mocks.ownEngine).not.toHaveBeenCalled();
-    await splitReadyAiEngines(["own_ai"]);
+    await splitReadyAiEngines(["own_ai"], workspace);
     expect(mocks.dataforseo).toHaveBeenCalledTimes(1);
   });
 
   it("says why nothing can be collected", async () => {
-    await expect(requireReadyAiEngines(["own_ai"])).rejects.toMatchObject({
+    await expect(
+      requireReadyAiEngines(["own_ai"], workspace),
+    ).rejects.toMatchObject({
       reason: "PROVIDER_NOT_CONFIGURED",
     });
-    await expect(requireReadyAiEngines(["own_ai"])).rejects.toThrow(
+    await expect(requireReadyAiEngines(["own_ai"], workspace)).rejects.toThrow(
       "It isn't reachable.",
     );
-    await expect(requireReadyAiEngines(["chatgpt"])).rejects.toThrow(
+    await expect(requireReadyAiEngines(["chatgpt"], workspace)).rejects.toThrow(
       "DATAFORSEO_API_KEY",
     );
   });

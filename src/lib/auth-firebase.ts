@@ -14,6 +14,7 @@ import {
   verifyFirebaseToken,
 } from "@/server/auth/firebase-token";
 import {
+  GOOGLE_SESSION_MS,
   linkFirebaseIdentity,
   resolveFirebaseUser,
   saveFirebaseSessionProof,
@@ -100,7 +101,7 @@ export function createFirebaseAuthPlugin(
           const session = await ctx.context.internalAdapter.createSession(
             user.id,
             false,
-            { expiresAt: new Date(identity.tokenExpiresAtMs) },
+            { expiresAt: new Date(Date.now() + GOOGLE_SESSION_MS) },
             true,
           );
           if (!session) throw new APIError("INTERNAL_SERVER_ERROR");
@@ -112,12 +113,10 @@ export function createFirebaseAuthPlugin(
               identity,
               secret: ctx.context.secret,
             });
-            const remaining = Math.floor(
-              (identity.tokenExpiresAtMs - Date.now()) / 1_000,
-            );
-            if (remaining <= 0) throw new Error("Expired identity");
+            if (identity.tokenExpiresAtMs <= Date.now())
+              throw new Error("Expired identity");
             await setSessionCookie(ctx, { session, user }, false, {
-              maxAge: remaining,
+              maxAge: GOOGLE_SESSION_MS / 1_000,
               expires: session.expiresAt,
             });
           } catch {

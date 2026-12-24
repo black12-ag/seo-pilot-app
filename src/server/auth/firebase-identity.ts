@@ -2,17 +2,27 @@ import { env } from "cloudflare:workers";
 import { APIError } from "better-auth/api";
 import { symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
 import { getAuthMode } from "@/lib/auth-mode";
+import { isSignUpOpen } from "./owner-services";
+import { AuthRepository } from "./repositories/AuthRepository";
 import { FirebaseIdentityRepository as repository } from "./repositories/FirebaseIdentityRepository";
 import { verifyFirebaseToken } from "./firebase-token";
+import {
+  assertOpenSignUpAllowed,
+  isPasswordSignUpOpen,
+} from "@/server/standalone/sign-up";
 import {
   firebaseProofSchema,
   type FirebasePublicConfig,
   type VerifiedFirebaseIdentity,
 } from "@/shared/firebase-auth";
 
-export async function isFirebaseBoundUser(userId: string) {
+// Where people join by invitation, someone who signed in with Google gets no
+// workspace of their own.
+export async function needsInvitedWorkspace(userId: string) {
   return (
-    getAuthMode(env.AUTH_MODE) === "password" && repository.isBound(userId)
+    getAuthMode(env.AUTH_MODE) === "password" &&
+    !isSignUpOpen(env) &&
+    repository.isBound(userId)
   );
 }
 
@@ -21,14 +31,25 @@ export async function resolveFirebaseUser(identity: VerifiedFirebaseIdentity) {
     identity.firebaseProjectId,
     identity.firebaseUid,
   );
-  if (existing) return existing.user;
+  if (existing) {
+    const { user } = existing;
+    // Google has confirmed this address.
+    if (!user.emailVerified && user.email.toLowerCase() === identity.email)
+      await AuthRepository.confirmEmail(user.id);
+    return user;
+  }
   const sameEmail = await repository.findUserByEmail(identity.email);
   if (sameEmail) {
     // The token is accepted only for a Google sign-in with a verified email,
     // so an account with the same email links itself on first Google sign-in.
     if (!(await repository.isBound(sameEmail.id))) {
       try {
-        await repository.link(sameEmail.id, identity);
+        // Where strangers can sign up, whoever set this unconfirmed account's
+        // password may not own the address. Its owner is here now, so that
+        // password and its sessions end.
+        await repository.link(sameEmail.id, identity, {
+          takeOver: isPasswordSignUpOpen() && !sameEmail.emailVerified,
+        });
       } catch {
         // A concurrent sign-in may have linked it first; checked below.
       }
@@ -53,6 +74,20 @@ export async function resolveFirebaseUser(identity: VerifiedFirebaseIdentity) {
       identity.firebaseUid,
     );
     if (winner) return winner.user;
+  }
+  // The first account is the administrator's and always has a password.
+  if (isSignUpOpen(env) && (await AuthRepository.hasAnyUser())) {
+    await assertOpenSignUpAllowed(identity.email);
+    try {
+      await repository.provision(identity);
+    } catch {
+      // A concurrent sign-in may have created it first; checked below.
+    }
+    const created = await repository.findIdentity(
+      identity.firebaseProjectId,
+      identity.firebaseUid,
+    );
+    if (created) return created.user;
   }
   throw new APIError("FORBIDDEN", {
     code: "FIREBASE_INVITATION_REQUIRED",
@@ -135,6 +170,13 @@ export async function saveFirebaseSessionProof(input: {
   });
 }
 
+/** How long one Google sign-in lasts. */
+export const GOOGLE_SESSION_MS = 7 * 86_400_000;
+// Google answers for a sign-in only while its token lasts, about an hour.
+const TOKEN_CHECK_MARGIN_MS = 60_000;
+
+// While the token lasts, each request asks Google whether the account is still
+// good. After that the session runs to its fixed end without asking.
 // Returns false only for an ordinary password session; invalid proofs throw.
 export async function validateFirebaseSession(input: {
   sessionId: string;
@@ -170,19 +212,19 @@ export async function validateFirebaseSession(input: {
       envelope.authTime !== proof.authTimeSeconds ||
       envelope.tokenExpiresAt !== proof.tokenExpiresAtMs ||
       proof.firebaseProjectId !== input.config.projectId ||
-      proof.tokenExpiresAtMs <= Date.now() ||
-      input.expiresAt.getTime() > proof.tokenExpiresAtMs
+      input.expiresAt.getTime() <= Date.now() ||
+      input.expiresAt.getTime() > proof.createdAtMs + GOOGLE_SESSION_MS
     )
       throw new Error("Proof binding mismatch");
+    if (proof.tokenExpiresAtMs - Date.now() <= TOKEN_CHECK_MARGIN_MS)
+      return true;
     const identity = await verifyFirebaseToken(envelope.idToken, input.config);
-    const verifiedAt = Date.now();
     if (
       identity.firebaseUid !== proof.firebaseUid ||
       identity.firebaseProjectId !== proof.firebaseProjectId ||
       identity.authTimeSeconds !== proof.authTimeSeconds ||
       identity.tokenExpiresAtMs !== proof.tokenExpiresAtMs ||
-      proof.tokenExpiresAtMs <= verifiedAt ||
-      input.expiresAt.getTime() <= verifiedAt
+      input.expiresAt.getTime() <= Date.now()
     )
       throw new Error("Proof identity mismatch");
     return true;

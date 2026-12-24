@@ -21,13 +21,13 @@ type SamAccessStatus = {
 export const getSamAccessSetupStatus = createServerFn({ method: "GET" })
   .middleware(requireProjectContext)
   .validator(projectScopedSchema)
-  .handler(async (): Promise<SamAccessStatus> => {
+  .handler(async ({ context }): Promise<SamAccessStatus> => {
     if (await isHostedServerAuthMode()) {
       return { enabled: true, errorMessage: null };
     }
 
     // Behind an Every App gateway this is the gateway's binding; the gateway
     // answers 503 until an admin sets its OPENROUTER_API_KEY.
-    const route = await resolveAiRoute((await getWorkersEnv()) ?? {});
+    const route = await resolveAiRoute((await getWorkersEnv()) ?? {}, context);
     return { enabled: Boolean(route.access), errorMessage: route.message };
   });

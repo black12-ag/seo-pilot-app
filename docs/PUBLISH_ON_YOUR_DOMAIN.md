@@ -41,8 +41,11 @@ In `deploy/standalone/.env`, set:
 
 ```dotenv
 BETTER_AUTH_URL=https://seo.example.com
+TRUST_CLOUDFLARE_IP=true
 ```
 
-Then run the same `up -d` command again. Sign-in only works on the address set here.
+The second line counts sign-in attempts per visitor instead of for everyone together. Use it only with the tunnel.
+
+Then run the same `up -d` command again, and restart the `web` container. Sign-in only works on the address set here.
 
 If you use your own reverse proxy instead, send HTTPS traffic to `127.0.0.1:PORT` and set `BETTER_AUTH_URL` the same way.

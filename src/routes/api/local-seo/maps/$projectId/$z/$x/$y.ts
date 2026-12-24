@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { resolveUserContextFromHeaders } from "@/middleware/ensure-user/resolve";
+import { usesOwnerServices } from "@/server/auth/owner-services";
 import { ProjectRepository } from "@/server/features/projects/repositories/ProjectRepository";
 import { GoogleMapsService } from "@/server/features/local-seo/services/GoogleMapsService";
 import { AppError } from "@/server/lib/errors";
@@ -35,6 +36,11 @@ export const Route = createFileRoute("/api/local-seo/maps/$projectId/$z/$x/$y")(
               context.organizationId,
             );
             if (!project) throw new AppError("NOT_FOUND");
+            if (!(await usesOwnerServices(context)))
+              throw new AppError(
+                "UPSTREAM_UNAVAILABLE",
+                "Google Maps is not configured.",
+              );
             return await GoogleMapsService.getTile(tile.z, tile.x, tile.y);
           } catch (error) {
             const response = responseForAppError(

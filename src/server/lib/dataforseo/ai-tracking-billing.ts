@@ -10,6 +10,11 @@ import {
   type PostedAiTrackingTask,
 } from "@/server/lib/dataforseo/ai-tracking";
 import { dataforseoPricing } from "@/server/lib/dataforseo/pricing";
+import {
+  OWNER_SERVICES_MESSAGE,
+  usesOwnerServices,
+} from "@/server/auth/owner-services";
+import { AppError } from "@/server/lib/errors";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import { creditsForProviderUsd } from "@/shared/billing";
 
@@ -36,6 +41,8 @@ export async function postAiTrackingTasksOnHold(
   input: Parameters<typeof postAiTrackingTasks>[0],
 ): Promise<{ tasks: PostedAiTrackingTask[]; hold: AiTrackingHold | null }> {
   if (!(await isHostedServerAuthMode())) {
+    if (!(await usesOwnerServices(customer)))
+      throw new AppError("DATAFORSEO_AUTH_FAILED", OWNER_SERVICES_MESSAGE);
     return { tasks: (await postAiTrackingTasks(input)).data, hold: null };
   }
   const billingCustomer = await getOrCreateOrganizationCustomer(customer);

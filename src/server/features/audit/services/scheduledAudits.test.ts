@@ -55,6 +55,8 @@ vi.mock("@/db/runBatch", () => ({
   DB_BATCH_SIZE: 100,
 }));
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   usesBetterAuthServer: async () => true,
   isHostedServerAuthMode: async () => false,
   getOptionalEnvValue: async (name: string) =>

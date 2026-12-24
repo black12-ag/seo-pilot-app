@@ -59,7 +59,7 @@ export async function fetchLighthouseResult(
   billingCustomer: BillingCustomerContext,
 ): Promise<LighthouseFetchResult> {
   try {
-    const data = (await hasDataforseoAccess())
+    const data = (await hasDataforseoAccess(billingCustomer))
       ? await createDataforseoClient(billingCustomer).lighthouse.live({
           url,
           strategy,

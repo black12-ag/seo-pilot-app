@@ -24,6 +24,7 @@ import {
   getEstimatedAuditCapacity,
   type AuditLimitTier,
 } from "@/server/features/audit/services/audit-capacity";
+import { usesOwnerServices } from "@/server/auth/owner-services";
 import { AppError } from "@/server/lib/errors";
 import { deleteR2Prefix } from "@/server/lib/r2";
 import { AuditProgressKV } from "@/server/lib/audit/progress-kv";
@@ -37,11 +38,13 @@ import { reconcileRunningAudit } from "@/server/features/audit/services/auditRec
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import { startWorkflow } from "@/server/lib/startWorkflow";
 
-// Free accounts keep bounded audit capacity; rendering reserves usage credits.
+// Free accounts, and accounts anyone can open on a self-hosted installation,
+// keep bounded audit capacity; rendering reserves usage credits.
 async function resolveAuditLimitTier(
   customer: BillingCustomerContext,
 ): Promise<AuditLimitTier> {
-  if (!(await isHostedServerAuthMode())) return "self_hosted";
+  if (!(await isHostedServerAuthMode()))
+    return (await usesOwnerServices(customer)) ? "self_hosted" : "free";
   await getOrCreateOrganizationCustomer(customer);
   return (await customerHasPaidPlan(customer.organizationId)) ? "paid" : "free";
 }
@@ -67,7 +70,10 @@ async function startAudit(
       resolveAuditLimitTier,
     );
   const renderJavaScript = input.renderJavaScript ?? false;
-  if (renderJavaScript && !(await isAuditRenderingAllowed())) {
+  if (
+    renderJavaScript &&
+    !(await isAuditRenderingAllowed(input.billingCustomer))
+  ) {
     throw new AppError(
       "AUDIT_RENDERING_UNAVAILABLE",
       await auditRenderingUnavailableMessage(),

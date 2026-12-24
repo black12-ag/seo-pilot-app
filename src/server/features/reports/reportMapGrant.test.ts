@@ -28,7 +28,7 @@ describe("report map grants", () => {
   });
 
   it("covers the report's grid and nothing far from it", async () => {
-    const [grant] = await createReportMapGrants(reportWithGrid);
+    const [grant] = await createReportMapGrants(reportWithGrid, "project");
     const scope = await verifyReportMapGrant(grant ?? "");
 
     expect(scope).not.toBeNull();
@@ -39,7 +39,7 @@ describe("report map grants", () => {
   });
 
   it("stops a few zooms past the fitted view", async () => {
-    const [grant] = await createReportMapGrants(reportWithGrid);
+    const [grant] = await createReportMapGrants(reportWithGrid, "project");
     const scope = await verifyReportMapGrant(grant ?? "");
 
     expect(scope).not.toBeNull();
@@ -62,7 +62,7 @@ describe("report map grants", () => {
         )
         .replaceAll("40.4", "40.7") + "</body>",
     );
-    const grants = await createReportMapGrants(twoLocations);
+    const grants = await createReportMapGrants(twoLocations, "project");
     const scopes = await Promise.all(grants.map(verifyReportMapGrant));
 
     expect(scopes).toHaveLength(2);
@@ -74,7 +74,7 @@ describe("report map grants", () => {
   });
 
   it("rejects a grant whose area was widened", async () => {
-    const [grant = ""] = await createReportMapGrants(reportWithGrid);
+    const [grant = ""] = await createReportMapGrants(reportWithGrid, "project");
     const widened = grant.replace(/^[^~]+/, "-80");
 
     expect(await verifyReportMapGrant(widened)).toBeNull();
@@ -83,6 +83,6 @@ describe("report map grants", () => {
   it("issues no grant without a Maps key", async () => {
     vi.stubEnv("GOOGLE_MAPS_API_KEY", "");
 
-    expect(await createReportMapGrants(reportWithGrid)).toEqual([]);
+    expect(await createReportMapGrants(reportWithGrid, "project")).toEqual([]);
   });
 });

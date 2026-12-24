@@ -1,3 +1,4 @@
+import type { Workspace } from "@/server/auth/owner-services";
 import {
   askOwnAiEngine,
   parseAiEngineAnswer,
@@ -23,6 +24,7 @@ import { AI_ANSWER_FAILURES } from "./aiVisibilityErrors";
  */
 export async function collectAiOwnBatch(
   runId: string,
+  workspace: Workspace,
   market: AiRunMarket,
   tasks: AiTask[],
 ): Promise<void> {
@@ -31,7 +33,7 @@ export async function collectAiOwnBatch(
   const stillPending = new Set(await repo.listPendingObservationIds(runId));
   const todo = tasks.filter((task) => stillPending.has(task.tag));
   if (!todo.length) return;
-  const engine = await resolveOwnAiEngine();
+  const engine = await resolveOwnAiEngine(workspace);
   if (!engine.available) {
     await repo.failPendingObservations(
       runId,

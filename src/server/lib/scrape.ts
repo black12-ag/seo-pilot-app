@@ -12,6 +12,7 @@ import { publicFetch } from "@/server/lib/public-fetch";
 import { normalizeAndValidateStartUrl } from "@/server/lib/audit/url-policy";
 import { RenderedPageService } from "@/server/lib/audit/rendered-page";
 import { getContextFetch } from "@/server/lib/provider-access";
+import type { Workspace } from "@/server/auth/owner-services";
 import type { RenderUsage } from "@/shared/audit-rendering";
 
 const MAX_PAGES = 5;
@@ -20,6 +21,9 @@ const FETCH_TIMEOUT_MS = 10_000;
 // Covers chains like https://apex -> http://www -> https://www.
 const MAX_REDIRECTS = 3;
 const USER_AGENT = "SEO-Pilot-Onboarding/1.0 (+https://seo.viral4all.com)";
+
+/** Reading through Context: whose key it is for, and the credits it used. */
+export type ContextReads = { usage: RenderUsage; workspace: Workspace };
 
 type ScrapedPage = {
   url: string;
@@ -34,14 +38,14 @@ type SiteReadResult = {
 };
 
 /**
- * With `contextUsage`, a page the plain fetch can't read is read through
+ * With `context`, a page the plain fetch can't read is read through
  * Context, because many sites throttle or block Cloudflare Workers (Shopify's
- * edge, bot protection). Its credits are added to `contextUsage` for the caller
+ * edge, bot protection). Its credits are added to its `usage` for the caller
  * to bill. A missing page (404/410) is not retried there.
  */
 async function fetchText(
   url: string,
-  contextUsage?: RenderUsage,
+  context?: ContextReads,
   beforeRequest?: () => Promise<void>,
 ): Promise<string | null> {
   let current = url;
@@ -88,15 +92,15 @@ async function fetchText(
     if (authorityFailed) throw error;
     // Timeouts, TLS and network errors fall through to Context.
   }
-  if (!contextUsage) return null;
-  const contextFetch = await getContextFetch();
+  if (!context) return null;
+  const contextFetch = await getContextFetch(context.workspace);
   if (!contextFetch) return null;
   await authorize();
   try {
     return (
       await RenderedPageService.renderPage(current, {
         contextFetch,
-        usage: contextUsage,
+        usage: context.usage,
       })
     ).html;
   } catch {
@@ -161,10 +165,10 @@ function decodeEntities(value: string): string {
  * couldn't be read or yielded no text. */
 async function scrapePage(
   url: string,
-  contextUsage?: RenderUsage,
+  context?: ContextReads,
   beforeRequest?: () => Promise<void>,
 ): Promise<ScrapedPage | null> {
-  const html = await fetchText(url, contextUsage, beforeRequest);
+  const html = await fetchText(url, context, beforeRequest);
   if (!html) {
     return null;
   }
@@ -182,12 +186,12 @@ async function scrapePage(
  * exact pages (the user's own or a competitor's) rather than asking us to
  * discover a site. Each URL is independently run through the SSRF guard, so a
  * blocked or unreachable URL is skipped rather than failing the batch.
- * With `contextUsage`, pages the plain fetch can't read are read through Context.
+ * With `context`, pages the plain fetch can't read are read through Context.
  */
 export async function readPages(
   urls: string[],
   maxPages: number = MAX_PAGES,
-  contextUsage?: RenderUsage,
+  context?: ContextReads,
   beforeRequest?: () => Promise<void>,
 ): Promise<SiteReadResult> {
   const pages: ScrapedPage[] = [];
@@ -200,7 +204,7 @@ export async function readPages(
     } catch {
       continue; // blocked or unparseable URL
     }
-    const page = await scrapePage(url, contextUsage, beforeRequest);
+    const page = await scrapePage(url, context, beforeRequest);
     if (page) {
       pages.push(page);
     }
@@ -246,7 +250,7 @@ export async function discoverSiteUrls(
 export async function readSite(
   domain: string,
   maxPages: number = MAX_PAGES,
-  contextUsage?: RenderUsage,
+  context?: ContextReads,
   beforeRequest?: () => Promise<void>,
 ): Promise<SiteReadResult> {
   const discovered = await discoverSiteUrls(domain, maxPages, beforeRequest);
@@ -256,7 +260,7 @@ export async function readSite(
   const site = await readPages(
     discovered.urls,
     maxPages,
-    contextUsage,
+    context,
     beforeRequest,
   );
   const root = new URL(discovered.urls[0]);
@@ -266,5 +270,5 @@ export async function readSite(
   root.hostname = `www.${root.hostname}`;
   // The setter ignores invalid hosts, so IP literals keep their original host.
   if (!root.hostname.startsWith("www.")) return site;
-  return readSite(root.toString(), maxPages, contextUsage, beforeRequest);
+  return readSite(root.toString(), maxPages, context, beforeRequest);
 }

@@ -34,7 +34,7 @@ export async function setSchedule(
       "Add active prompts before enabling scheduled tracking.",
     );
   // Throws when no chosen engine's provider is set up.
-  await requireReadyAiEngines(trackerEngines(tracker));
+  await requireReadyAiEngines(trackerEngines(tracker), billing);
   const scheduleInterval = input.scheduleInterval ?? tracker.scheduleInterval;
   // The stored next check is the chosen slot. An unchanged schedule keeps it.
   const nextCheckAt =

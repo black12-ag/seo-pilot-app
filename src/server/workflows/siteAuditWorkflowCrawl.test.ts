@@ -124,6 +124,7 @@ function crawl(
     },
     {
       auditId: "audit",
+      projectId: "project",
       workflowInstanceId: "workflow",
       origin: ORIGIN,
       maxPages,

@@ -8,12 +8,11 @@ import {
   AuthPageShell,
   authRedirectSearchSchema,
 } from "@/client/features/auth/AuthPage";
+import { PageLoading } from "@/client/components/Spinner";
+import { useAccountEmail } from "@/client/features/auth/signUpStatus";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient, useSession } from "@/lib/auth-client";
-import {
-  isEmailVerificationBypassed,
-  isHostedClientAuthMode,
-} from "@/lib/auth-mode";
+import { isEmailVerificationBypassed } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 
@@ -47,19 +46,19 @@ function getVerificationErrorMessage(error: string | undefined) {
 }
 
 function getVerifyEmailPageCopy({
-  isHostedMode,
+  canEmail,
   errorMessage,
   isPending,
   isRedirecting,
   email,
 }: {
-  isHostedMode: boolean;
+  canEmail: boolean;
   errorMessage: string | null;
   isPending: boolean;
   isRedirecting: boolean;
   email: string | undefined;
 }) {
-  if (!isHostedMode) {
+  if (!canEmail) {
     return {
       title: "Verify email",
       helperText: "Email confirmation isn't available right now.",
@@ -102,7 +101,7 @@ function getVerifyEmailPageCopy({
 function VerifyEmailPage() {
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
-  const isHostedMode = isHostedClientAuthMode();
+  const canEmail = useAccountEmail();
   const { data: session, isPending } = useSession();
   const bypassEmailVerification = isEmailVerificationBypassed();
   const errorMessage = getVerificationErrorMessage(search.error);
@@ -117,7 +116,7 @@ function VerifyEmailPage() {
   const isRedirecting =
     isVerified || (bypassEmailVerification && Boolean(session?.user?.id));
   const pageCopy = getVerifyEmailPageCopy({
-    isHostedMode,
+    canEmail: canEmail === true,
     errorMessage,
     isPending,
     isRedirecting,
@@ -188,6 +187,7 @@ function VerifyEmailPage() {
     }
   }
 
+  if (canEmail === undefined) return <PageLoading />;
   return (
     <AuthPageShell>
       <AuthPageCard
@@ -205,7 +205,7 @@ function VerifyEmailPage() {
           </p>
         }
       >
-        {!isHostedMode ? null : errorMessage ? (
+        {!canEmail ? null : errorMessage ? (
           <p className="text-sm text-destructive">{errorMessage}</p>
         ) : isPending || isRedirecting ? (
           <div className="flex justify-center py-4">

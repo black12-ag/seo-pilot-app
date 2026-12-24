@@ -4,6 +4,7 @@ import {
   getAiEngineConnection,
   refusesAiEngine,
 } from "@/server/lib/aiEngine/client";
+import type { Workspace } from "@/server/auth/owner-services";
 import { subscriptionRun } from "@/server/lib/aiEngine/billing";
 import {
   buildChatAgentModel,
@@ -41,11 +42,13 @@ type OwnEngine =
   | { available: false; reason: string };
 
 /** Where own AI engine answers would run now, read fresh like any AI call. */
-export async function resolveOwnAiEngine(): Promise<OwnEngine> {
+export async function resolveOwnAiEngine(
+  workspace: Workspace,
+): Promise<OwnEngine> {
   const env = (await getWorkersEnv()) ?? {};
   // Hosted and gateway installs bill per call: they use DataForSEO only.
   if (refusesAiEngine(env)) return { available: false, reason: HOSTED_REFUSAL };
-  const route = await resolveAiRoute(env);
+  const route = await resolveAiRoute(env, workspace);
   if (!route.access)
     return {
       available: false,
@@ -60,8 +63,10 @@ export async function resolveOwnAiEngine(): Promise<OwnEngine> {
 }
 
 /** The tracker view of the engine, without the access itself. */
-export async function ownAiEngineView(): Promise<AiOwnEngine> {
-  const engine = await resolveOwnAiEngine();
+export async function ownAiEngineView(
+  workspace: Workspace,
+): Promise<AiOwnEngine> {
+  const engine = await resolveOwnAiEngine(workspace);
   if (engine.available)
     return {
       connected: true,

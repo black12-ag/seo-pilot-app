@@ -55,6 +55,7 @@ beforeEach(() => {
 it("uses one tool-free model call with zero retries and actual usage", async () => {
   const result = await classifyCompetitorCandidates(request, {
     signal: AbortSignal.timeout(1000),
+    workspace: { organizationId: "org" },
   });
   expect(result.status).toBe("succeeded");
   if (result.status === "succeeded")
@@ -84,6 +85,7 @@ it("rejects a foreign candidate ID without a repair call", async () => {
   await expect(
     classifyCompetitorCandidates(request, {
       signal: AbortSignal.timeout(1000),
+      workspace: { organizationId: "org" },
     }),
   ).rejects.toThrow();
   expect(generateText).toHaveBeenCalledTimes(1);
@@ -104,6 +106,7 @@ it("records quota use and no price for a subscription run", async () => {
   });
   const result = await classifyCompetitorCandidates(request, {
     signal: AbortSignal.timeout(1000),
+    workspace: { organizationId: "org" },
   });
   expect(result.status).toBe("succeeded");
   if (result.status === "succeeded")

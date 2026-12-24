@@ -6,6 +6,7 @@ import { SkillService } from "@/server/features/skills/services/SkillService";
 import { nextSkillRunAtMs } from "@/server/features/skills/services/skillScheduleTime";
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
 import { describeError } from "@/server/lib/errors";
+import type { Workspace } from "@/server/auth/owner-services";
 import { resolveAiRoute } from "@/server/lib/openrouter";
 import { usesBetterAuthServer } from "@/server/lib/runtime-env";
 import type { SkillSchedule } from "@/types/schemas/sam-skills";
@@ -36,8 +37,10 @@ const runTitle = (skillName: string, nowMs: number) =>
 
 type RunDeps = {
   nowMs: number;
-  /** Whether an AI route exists now, and why not when it doesn't. */
-  aiRoute: () => Promise<{ ready: boolean; message: string | null }>;
+  /** Whether this workspace has an AI route now, and why not when it doesn't. */
+  aiRoute: (
+    workspace: Workspace,
+  ) => Promise<{ ready: boolean; message: string | null }>;
   /** Queues the prompt as a turn in the given SAM session. */
   startTurn: (input: {
     sessionId: string;
@@ -50,7 +53,6 @@ async function runOne(
   schedule: SkillSchedule,
   dueAtMs: number,
   deps: RunDeps,
-  ai: { ready: boolean; message: string | null },
 ): Promise<boolean> {
   const lastRunAt = new Date(deps.nowMs).toISOString();
   const record = (
@@ -65,6 +67,7 @@ async function runOne(
       ...extra,
     });
 
+  const ai = await deps.aiRoute({ organizationId: schedule.organizationId });
   if (!ai.ready) {
     await record("needs_ai", ai.message ?? NEEDS_AI_MESSAGE);
     return false;
@@ -122,7 +125,6 @@ async function runOne(
 export async function runDueSkillSchedules(deps: RunDeps): Promise<number> {
   const due = await SkillScheduleRepository.listDue(deps.nowMs, RUNS_PER_TICK);
   if (!due.length) return 0;
-  const ai = await deps.aiRoute();
   let started = 0;
   for (const schedule of due) {
     if (schedule.nextRunAtMs === null) continue;
@@ -134,7 +136,7 @@ export async function runDueSkillSchedules(deps: RunDeps): Promise<number> {
         nextSkillRunAtMs(schedule, deps.nowMs),
       );
       if (!claimed) continue;
-      if (await runOne(schedule, dueAtMs, deps, ai)) started++;
+      if (await runOne(schedule, dueAtMs, deps)) started++;
     } catch (error) {
       console.error("[skills] scheduled run failed to start", {
         scheduleId: schedule.id,
@@ -159,8 +161,8 @@ export async function runScheduledSkills(env: Env): Promise<void> {
     env.SAM_CHAT as unknown as DurableObjectNamespace<SamChatAgent>;
   await runDueSkillSchedules({
     nowMs: Date.now(),
-    aiRoute: async () => {
-      const route = await resolveAiRoute(env);
+    aiRoute: async (workspace) => {
+      const route = await resolveAiRoute(env, workspace);
       return { ready: Boolean(route.access), message: route.message };
     },
     startTurn: async ({ sessionId, text, idempotencyKey }) => {

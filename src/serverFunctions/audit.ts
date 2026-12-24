@@ -24,7 +24,7 @@ export const startAudit = createServerFn({ method: "POST" })
     // renderer (Docker without a Context key) crawl without it instead of
     // failing. The launch form only offers rendering where it's available.
     const renderJavaScript =
-      data.renderJavaScript && (await isAuditRenderingAllowed());
+      data.renderJavaScript && (await isAuditRenderingAllowed(context));
 
     const result = await AuditService.startAudit({
       actorUserId: context.userId,
@@ -96,8 +96,8 @@ export const deleteAudit = createServerFn({ method: "POST" })
 export const getAuditCapabilities = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(getAuditHistorySchema)
-  .handler(async () => ({
-    canRenderJavaScript: await isAuditRenderingAllowed(),
+  .handler(async ({ context }) => ({
+    canRenderJavaScript: await isAuditRenderingAllowed(context),
     // Saving and replaying Shopify crawler access needs the optional
     // CRAWLER_ACCESS_SECRET.
     canStoreCrawlerAccess: await CrawlerCredentialService.hasEncryptionKey(),

@@ -6,6 +6,7 @@ import {
   type CompetitorClassificationRequest,
   type CompetitorClassificationResponse,
 } from "@/shared/competitorWorkerContract";
+import type { Workspace } from "@/server/auth/owner-services";
 import {
   subscriptionBackendId,
   subscriptionRun,
@@ -16,12 +17,12 @@ import { getOptionalEnvValue } from "@/server/lib/runtime-env";
 
 export async function classifyCompetitorCandidates(
   input: CompetitorClassificationRequest,
-  controls: { signal: AbortSignal },
+  controls: { signal: AbortSignal; workspace: Workspace },
 ): Promise<CompetitorClassificationResponse> {
   const request = competitorClassificationRequestSchema.parse(input);
   if (new TextEncoder().encode(JSON.stringify(request)).byteLength > 32768)
     throw new Error("Classifier request exceeds the fixed byte budget");
-  const access = await requireAiAccess();
+  const access = await requireAiAccess(controls.workspace);
   const result = await generateText({
     model: buildChatAgentModel(
       access,

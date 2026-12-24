@@ -13,6 +13,8 @@ import {
   hasProviderAccess,
 } from "./provider-access";
 
+const workspace = { organizationId: "org" };
+
 afterEach(() => {
   for (const key of Object.keys(workerEnv)) delete workerEnv[key];
   vi.unstubAllGlobals();
@@ -40,12 +42,12 @@ describe("provider access with the deployment's own keys", () => {
     )("https://api.dataforseo.com/v3/x");
     expect(lastAuthorization()).toBe("Basic encoded-credentials");
 
-    const contextFetch = await getContextFetch();
+    const contextFetch = await getContextFetch(workspace);
     await contextFetch?.("https://api.context.dev/v1/web/scrape/html");
     expect(lastAuthorization()).toBe("Bearer context-key");
 
-    expect(await hasProviderAccess("dataforseo")).toBe(true);
-    expect(await hasProviderAccess("context")).toBe(true);
+    expect(await hasProviderAccess("dataforseo", workspace)).toBe(true);
+    expect(await hasProviderAccess("context", workspace)).toBe(true);
   });
 
   it("reports a missing DataForSEO key as a setup problem, not a crash", async () => {
@@ -57,8 +59,8 @@ describe("provider access with the deployment's own keys", () => {
 
   it("has no Context.dev fetch without its key", async () => {
     workerEnv.AUTH_MODE = "local_noauth";
-    expect(await getContextFetch()).toBeNull();
-    expect(await hasProviderAccess("context")).toBe(false);
+    expect(await getContextFetch(workspace)).toBeNull();
+    expect(await hasProviderAccess("context", workspace)).toBe(false);
   });
 });
 
@@ -125,7 +127,7 @@ describe("whose calls they are, behind the gateway", () => {
 
   it("makes work no request started the install's background work", async () => {
     gateway();
-    const contextFetch = await getContextFetch();
+    const contextFetch = await getContextFetch(workspace);
     await contextFetch?.("https://api.context.dev/v1/web/scrape/html");
 
     const [call] = sent;

@@ -7,10 +7,11 @@ import {
   AuthPageShell,
   authRedirectSearchSchema,
 } from "@/client/features/auth/AuthPage";
+import { PageLoading } from "@/client/components/Spinner";
+import { useAccountEmail } from "@/client/features/auth/signUpStatus";
 import { passwordSchema } from "@/client/features/auth/passwordSchema";
 import { getFormError } from "@/client/lib/forms";
 import { authClient } from "@/lib/auth-client";
-import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 
@@ -48,17 +49,17 @@ function getResetPasswordErrorMessage(error: string | undefined) {
 }
 
 function getResetPasswordPageCopy({
-  isHostedMode,
+  canEmail,
   isComplete,
   routeError,
   hasToken,
 }: {
-  isHostedMode: boolean;
+  canEmail: boolean;
   isComplete: boolean;
   routeError: string | null;
   hasToken: boolean;
 }) {
-  if (!isHostedMode) {
+  if (!canEmail) {
     return {
       title: "Reset password",
       helperText: "Password reset isn't available right now.",
@@ -91,7 +92,7 @@ function getResetPasswordPageCopy({
 function ResetPasswordPage() {
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
-  const isHostedMode = isHostedClientAuthMode();
+  const canEmail = useAccountEmail();
   const routeError = getResetPasswordErrorMessage(search.error);
   const token = search.token;
   const form = useAppForm({
@@ -133,6 +134,7 @@ function ResetPasswordPage() {
     },
   });
 
+  if (canEmail === undefined) return <PageLoading />;
   return (
     <AuthPageShell>
       <form.Subscribe
@@ -145,7 +147,7 @@ function ResetPasswordPage() {
         {({ isComplete, submitError, isSubmitting }) => {
           const errorMessage = getFormError(submitError);
           const pageCopy = getResetPasswordPageCopy({
-            isHostedMode,
+            canEmail,
             isComplete,
             routeError,
             hasToken: !!token,
@@ -169,7 +171,7 @@ function ResetPasswordPage() {
                 )
               }
             >
-              {!isHostedMode ? null : isComplete ? (
+              {!canEmail ? null : isComplete ? (
                 <Button
                   nativeButton={false}
                   variant="secondary"

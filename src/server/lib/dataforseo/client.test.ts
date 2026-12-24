@@ -64,6 +64,8 @@ vi.mock("@/server/billing/subscription", async (importOriginal) => {
 });
 
 vi.mock("@/server/lib/runtime-env", () => ({
+  getWorkersEnv: async () => ({}),
+  getEnvValueSync: () => undefined,
   isHostedServerAuthMode: isHostedServerAuthModeMock,
 }));
 

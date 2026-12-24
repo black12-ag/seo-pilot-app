@@ -197,7 +197,7 @@ async function runModel(
 async function runOwnModel(
   args: RunModelArgs,
 ): Promise<PromptExplorerModelResult> {
-  const engine = await resolveOwnAiEngine();
+  const engine = await resolveOwnAiEngine(args.billingCustomer);
   if (!engine.available)
     return {
       status: "error",

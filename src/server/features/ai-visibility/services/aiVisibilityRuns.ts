@@ -102,7 +102,7 @@ export async function startRun(
       "Add or unpause prompts before starting a check.",
     );
   // Only engines whose provider is set up now: DataForSEO or the own engine.
-  const engines = await requireReadyAiEngines(scope.engines);
+  const engines = await requireReadyAiEngines(scope.engines, billing);
   // Hosted checks need credits for every answer before they start, like rank
   // checks. The tracker says why no check ran, whichever path started it.
   if (await isHostedServerAuthMode()) {
@@ -203,7 +203,7 @@ export async function runCheck(
 ): Promise<AiRun> {
   const config = await requireConfiguration(input.projectId);
   const scope = aiScope(config, input.promptIds);
-  const engines = await requireReadyAiEngines(scope.engines);
+  const engines = await requireReadyAiEngines(scope.engines, billing);
   // Price the check now and refuse it above what the user approved.
   const { costUsd } = aiCostForAnswers(
     scope.prompts.flatMap(() => engines),

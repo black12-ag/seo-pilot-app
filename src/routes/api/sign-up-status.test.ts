@@ -25,22 +25,42 @@ async function status() {
   expect(response.headers.get("cache-control")).toBe("no-store");
   return response.json();
 }
+const closed = {
+  firstAccount: false,
+  googleSignIn: false,
+  signUpOpen: false,
+  accountEmail: false,
+};
 beforeEach(async () => {
+  testDb.environment.SIGN_UP_MODE = "";
+  testDb.environment.RESEND_API_KEY = "";
+  testDb.environment.EMAIL_FROM = "";
   testDb.environment.FIREBASE_API_KEY = "synthetic-public-api-key";
   await testDb.seedProject();
 });
 afterAll(testDb.close);
 describe("server signup/Google booleans", () => {
   it("reports only booleans from complete server config and current SQL users", async () => {
-    expect(await status()).toEqual({ firstAccount: false, googleSignIn: true });
+    expect(await status()).toEqual({ ...closed, googleSignIn: true });
     await testDb.execute('delete from "user"');
-    expect(await status()).toEqual({ firstAccount: true, googleSignIn: true });
+    expect(await status()).toEqual({
+      ...closed,
+      firstAccount: true,
+      googleSignIn: true,
+    });
   });
   it("hides Google with partial configuration while preserving password bootstrap", async () => {
     testDb.environment.FIREBASE_API_KEY = "";
-    expect(await status()).toEqual({
-      firstAccount: false,
-      googleSignIn: false,
+    expect(await status()).toEqual(closed);
+  });
+  it("offers accounts and emailed links only once the operator sets them up", async () => {
+    testDb.environment.SIGN_UP_MODE = "open";
+    testDb.environment.RESEND_API_KEY = "synthetic-resend-key";
+    expect(await status()).toMatchObject({
+      signUpOpen: true,
+      accountEmail: false,
     });
+    testDb.environment.EMAIL_FROM = "SEO Pilot <accounts@example.com>";
+    expect(await status()).toMatchObject({ accountEmail: true });
   });
 });

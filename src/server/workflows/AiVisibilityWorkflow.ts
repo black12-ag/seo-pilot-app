@@ -251,7 +251,7 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
     for (const [index, tasks] of (plan.ownBatches ?? []).entries())
       try {
         await pgStep(step, `own-${index}`, OWN_STEP, () =>
-          collectAiOwnBatch(runId, plan.market, tasks),
+          collectAiOwnBatch(runId, customer, plan.market, tasks),
         );
       } catch (error) {
         // Its unsaved answers fail at finalize; the other batches continue.

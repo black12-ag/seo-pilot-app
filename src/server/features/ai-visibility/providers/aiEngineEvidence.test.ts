@@ -24,6 +24,8 @@ vi.mock("@/server/lib/openrouter", () => ({
 }));
 vi.mock("ai", () => ({ generateText: mocks.generateText }));
 
+const workspace = { organizationId: "org" };
+
 beforeEach(() => {
   mocks.env = {};
   mocks.route.mockReset();
@@ -77,7 +79,9 @@ describe("parseAiEngineAnswer", () => {
 describe("resolveOwnAiEngine", () => {
   it("is never used by a hosted service", async () => {
     mocks.env = { AUTH_MODE: "hosted" };
-    expect(await resolveOwnAiEngine()).toMatchObject({ available: false });
+    expect(await resolveOwnAiEngine(workspace)).toMatchObject({
+      available: false,
+    });
     expect(mocks.route).not.toHaveBeenCalled();
   });
 
@@ -88,7 +92,7 @@ describe("resolveOwnAiEngine", () => {
       },
       message: null,
     });
-    expect(await resolveOwnAiEngine()).toMatchObject({
+    expect(await resolveOwnAiEngine(workspace)).toMatchObject({
       available: true,
       label: "agy · Gemini (Low)",
     });
@@ -96,11 +100,11 @@ describe("resolveOwnAiEngine", () => {
 
   it("names the OpenRouter model, or says why there is no engine", async () => {
     mocks.route.mockResolvedValue({ access: { apiKey: "k" }, message: null });
-    expect(await resolveOwnAiEngine()).toMatchObject({
+    expect(await resolveOwnAiEngine(workspace)).toMatchObject({
       label: "OpenRouter · openai/default",
     });
     mocks.route.mockResolvedValue({ access: null, message: "Not reachable." });
-    expect(await resolveOwnAiEngine()).toEqual({
+    expect(await resolveOwnAiEngine(workspace)).toEqual({
       available: false,
       reason: "Not reachable.",
     });
@@ -110,7 +114,7 @@ describe("resolveOwnAiEngine", () => {
 describe("ownAiEngineView", () => {
   it("tells an engine that is offline from one that was never set up", async () => {
     mocks.route.mockResolvedValue({ access: null, message: "Not reachable." });
-    expect(await ownAiEngineView()).toMatchObject({
+    expect(await ownAiEngineView(workspace)).toMatchObject({
       connected: false,
       available: false,
     });
@@ -118,7 +122,7 @@ describe("ownAiEngineView", () => {
       AI_ENGINE_URL: "https://ai.example.com",
       AI_ENGINE_TOKEN: "t".repeat(32),
     };
-    expect(await ownAiEngineView()).toMatchObject({
+    expect(await ownAiEngineView(workspace)).toMatchObject({
       connected: true,
       available: false,
       reason: "Not reachable.",

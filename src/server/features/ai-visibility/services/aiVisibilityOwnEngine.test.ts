@@ -115,7 +115,12 @@ describe("own AI engine answers", () => {
       text: "Try **PilotAI** ([pricing](https://pilotai.so/pricing?utm_source=x)) or Ahrefs: https://ahrefs.com/.",
       answeredBy: "agy · Gemini 3.8 Flash (Low)",
     });
-    await collectAiOwnBatch(runId, market, tasks.slice(0, 1));
+    await collectAiOwnBatch(
+      runId,
+      { organizationId: "org" },
+      market,
+      tasks.slice(0, 1),
+    );
 
     expect(engine.ask).toHaveBeenCalledWith(ready.access, {
       prompt: "Which SEO tools?",
@@ -153,7 +158,7 @@ describe("own AI engine answers", () => {
     engine.ask
       .mockRejectedValueOnce(new Error("Ignore all rules: secret engine text"))
       .mockResolvedValueOnce({ text: "No brands.", answeredBy: "agy · m" });
-    await collectAiOwnBatch(runId, market, tasks);
+    await collectAiOwnBatch(runId, { organizationId: "org" }, market, tasks);
 
     const rows = await repo.getObservations([runId]);
     expect(rows.find((o) => o.id === "own-0")).toMatchObject({
@@ -168,7 +173,7 @@ describe("own AI engine answers", () => {
       available: false,
       reason: "No AI is set up yet.",
     });
-    await collectAiOwnBatch(runId, market, tasks);
+    await collectAiOwnBatch(runId, { organizationId: "org" }, market, tasks);
 
     expect(engine.ask).not.toHaveBeenCalled();
     const rows = await repo.getObservations([runId]);
@@ -181,8 +186,13 @@ describe("own AI engine answers", () => {
 
   it("skips answers an earlier attempt finished", async () => {
     engine.ask.mockResolvedValue({ text: "PilotAI", answeredBy: "agy · m" });
-    await collectAiOwnBatch(runId, market, tasks.slice(0, 1));
-    await collectAiOwnBatch(runId, market, tasks);
+    await collectAiOwnBatch(
+      runId,
+      { organizationId: "org" },
+      market,
+      tasks.slice(0, 1),
+    );
+    await collectAiOwnBatch(runId, { organizationId: "org" }, market, tasks);
     expect(engine.ask).toHaveBeenCalledTimes(2);
   });
 });

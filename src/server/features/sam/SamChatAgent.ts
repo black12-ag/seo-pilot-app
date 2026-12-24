@@ -34,7 +34,7 @@ import {
   SamTelemetry,
   type SamTurnStats,
 } from "@/server/features/sam/samTurnTelemetry";
-import { buildSamChatModel } from "@/server/lib/openrouter";
+import { samChatModel } from "@/server/features/sam/samChatModel";
 import {
   isHostedServerAuthMode,
   usesBetterAuthServer,
@@ -196,7 +196,7 @@ export class SamChatAgent extends Think {
   }
 
   private buildModel(reasoningEffort: "max" | "low") {
-    return buildSamChatModel(this.env, reasoningEffort);
+    return samChatModel(this.env, reasoningEffort, () => this.loadSamContext());
   }
 
   override getSkills() {

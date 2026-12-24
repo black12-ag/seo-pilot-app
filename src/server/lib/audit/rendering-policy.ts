@@ -1,4 +1,8 @@
 import { isEveryAppAuthMode } from "@/lib/auth-mode";
+import {
+  usesOwnerServices,
+  type Workspace,
+} from "@/server/auth/owner-services";
 import { hasProviderAccess } from "@/server/lib/provider-access";
 import { getOptionalEnvValue } from "@/server/lib/runtime-env";
 import { GATEWAY_RENDERING_NOT_SET_UP_MESSAGE } from "@/shared/audit-rendering";
@@ -11,8 +15,11 @@ import { GATEWAY_RENDERING_NOT_SET_UP_MESSAGE } from "@/shared/audit-rendering";
 // behind an Every App gateway, the gateway's.
 // Hosted accounts pay for rendering with usage credits; self-hosted operators
 // pay their own Cloudflare and Context accounts.
-export async function isAuditRenderingAllowed(): Promise<boolean> {
-  if (await hasProviderAccess("context")) return true;
+export async function isAuditRenderingAllowed(
+  workspace: Workspace,
+): Promise<boolean> {
+  if (await hasProviderAccess("context", workspace)) return true;
+  if (!(await usesOwnerServices(workspace))) return false;
   return (await getOptionalEnvValue("AUDIT_BROWSER_RENDERING")) === "true";
 }
 

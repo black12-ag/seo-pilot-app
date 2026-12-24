@@ -12,6 +12,9 @@ export async function createFirebaseTestDb() {
     FIREBASE_AUTH_DOMAIN: "test-firebase.firebaseapp.com",
     FIREBASE_API_KEY: "synthetic-public-api-key",
     FIREBASE_APP_ID: "synthetic-app-id",
+    SIGN_UP_MODE: "",
+    RESEND_API_KEY: "",
+    EMAIL_FROM: "",
   };
   return { ...testDb, environment };
 }

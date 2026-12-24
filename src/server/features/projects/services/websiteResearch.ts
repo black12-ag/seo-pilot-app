@@ -104,7 +104,8 @@ export async function researchWebsiteDetailed(
   const missingTopics = !keywords.length;
   // Finding competitors needs live search. With no DataForSEO key the review
   // starts with none, as it does in a provider outage, and the user can add them.
-  const findCompetitors = missingCompetitors && (await hasDataforseoAccess());
+  const findCompetitors =
+    missingCompetitors && (await hasDataforseoAccess(customer));
   const searchSkipped = missingCompetitors && !findCompetitors;
   const preserved = {
     name: project.name,
@@ -186,7 +187,7 @@ export async function researchWebsiteDetailed(
       ? await readSite(
           project.domain ? `https://${domain}` : website,
           3,
-          contextUsage,
+          { usage: contextUsage, workspace: customer },
           options.ensureAuthorized,
         )
       : null;
@@ -199,7 +200,7 @@ export async function researchWebsiteDetailed(
       await options.ensureAuthorized?.();
       return generateText({
         model: buildChatAgentModel(
-          await requireAiAccess(),
+          await requireAiAccess(customer),
           await getOptionalEnvValue("OPENROUTER_MODEL"),
           "low",
           "careful",
@@ -248,7 +249,7 @@ export async function researchWebsiteDetailed(
         tools: findCompetitors
           ? websiteResearchTools({
               market,
-              contextUsage,
+              context: { usage: contextUsage, workspace: customer },
               spend,
               sources,
               state: searchState,

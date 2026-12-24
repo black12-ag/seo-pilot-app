@@ -87,7 +87,7 @@ async function handleReportRequest(
   return reportDocumentResponse(html, {
     print,
     cacheControl: "private, no-store",
-    mapGrants: await createReportMapGrants(html),
+    mapGrants: await createReportMapGrants(html, projectId),
   });
 }
 

@@ -13,6 +13,19 @@ node /opt/standalone/configure.mjs
 # Nginx's site config ships in this image, so the Compose file needs no files
 # beside it (platforms such as Coolify and Portainer take the file alone).
 install -m 0644 /opt/standalone/nginx.conf /web-config/default.conf
+# Behind a Cloudflare Tunnel every request reaches Nginx from the tunnel, so
+# sign-in rate limits would count all visitors as one. This reads the visitor's
+# address from Cloudflare's header, and only off the private network the tunnel
+# is on. Leave it off without a tunnel: anyone could then send the header.
+if [ "${TRUST_CLOUDFLARE_IP:-false}" = true ]; then
+  for range in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.0/8 fc00::/7; do
+    echo "set_real_ip_from $range;"
+  done >/web-config/cloudflare-ip.conf
+  echo "real_ip_header CF-Connecting-IP;" >>/web-config/cloudflare-ip.conf
+  chmod 0644 /web-config/cloudflare-ip.conf
+else
+  rm -f /web-config/cloudflare-ip.conf
+fi
 ready=0
 for attempt in $(seq 1 90); do
   if curl -fsS --aws-sigv4 "aws:amz:${AWS_REGION}:s3" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H "x-amz-content-sha256: $EMPTY_SHA256" -I "$S3_ENDPOINT/$CELLD_BUCKET" >/dev/null 2>&1; then ready=1; break; fi

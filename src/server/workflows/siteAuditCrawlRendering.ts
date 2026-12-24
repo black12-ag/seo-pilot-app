@@ -9,6 +9,7 @@ import {
 /** One crawl chunk owns its rendering counters; durable results aggregate them. */
 export function createChunkRendering(input: {
   auditId: string;
+  projectId: string;
   renderJavaScript?: boolean;
   previousUsage: RenderUsage;
   renderHold?: { deadlineAt: number; credits: number };
@@ -38,7 +39,7 @@ export function createChunkRendering(input: {
           // Behind an Every App gateway its calls are the audit's
           // organization's, named around the Workflow's run() and carried
           // into this step by pgStep.
-          contextFetch: await getContextFetch(),
+          contextFetch: await getContextFetch({ projectId: input.projectId }),
           auditId,
           usage: renderUsage,
         });
