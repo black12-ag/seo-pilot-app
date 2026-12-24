@@ -29,6 +29,13 @@ overrides:
   js-yaml: "^4.3.2"
   "nanoid@3": "^3.3.18"
   postcss: "^8.5.23"
-  undici: "^7.29.1"
-  # GHSA-rgj7-g3m4-5g8c — Miniflare 4 pins 0.34.5; 0.35.4 fixes bundled libheif.
-  "miniflare>sharp": "0.35.4"
+  undici: "^7.30.1"
+  # GHSA-rgj7-g3m4-5g8c — Miniflare 4 pins 0.34.5; 0.35.5 fixes the bundled image libraries.
+  "miniflare>sharp": "0.35.5"
+  # December 2026 advisories.
+  seroval: "^1.6.11"
+  source-map-js: "^1.2.2"
+  "semver@6": "^6.3.2"
+  "semver@7": "^7.8.6"
+  "ws@8": "^8.23.0"
+  "zod@4": "^4.6.7"
