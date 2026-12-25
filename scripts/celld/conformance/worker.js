@@ -49,6 +49,19 @@ export class Alarm extends DurableObject {
   }
 }
 
+// Think saves a finished chat answer with one transactionSync() inside another.
+export class Nested extends DurableObject {
+  async fetch() {
+    const { storage } = this.ctx;
+    try {
+      storage.transactionSync(() => storage.transactionSync(() => {}));
+      return Response.json(true);
+    } catch {
+      return Response.json(false);
+    }
+  }
+}
+
 // The AES-KW polyfill (src/server/standalone/aes-kw.ts) needs one AES block
 // from AES-CBC with a zero IV, and a decrypt that checks PKCS#7 padding.
 async function aesCbcBlock() {
@@ -138,6 +151,10 @@ export default {
           continuous.status === "complete",
         // When this turns true, aes-kw.ts is no longer needed.
         "native AES-KW (denoland/celld#295)": await nativeAesKw(),
+        // When this turns true, nested-transactions.ts is no longer needed.
+        "nested transactionSync (denoland/celld#226)": await (
+          await env.NESTED.get(env.NESTED.idFromName("a")).fetch(request)
+        ).json(),
       },
     });
   },

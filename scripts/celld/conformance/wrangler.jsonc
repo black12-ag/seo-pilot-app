@@ -7,7 +7,10 @@
   "compatibility_date": "2026-09-24",
   "workflows": [{ "name": "steps", "binding": "STEPS", "class_name": "Steps" }],
   "durable_objects": {
-    "bindings": [{ "name": "ALARM", "class_name": "Alarm" }],
+    "bindings": [
+      { "name": "ALARM", "class_name": "Alarm" },
+      { "name": "NESTED", "class_name": "Nested" },
+    ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Alarm"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Alarm", "Nested"] }],
 }
